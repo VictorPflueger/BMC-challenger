@@ -56,12 +56,12 @@ async function startCheck() {
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   page.on("request", (r) => { try { hosts.add(new URL(r.url()).host); } catch { /* data: URLs */ } });
   try {
-    for (const [lang, figure, credit] of [["en", "At stake a year", "The Business Model Canvas:"], ["de", "Risiko pro Jahr", "Das Business Model Canvas:"]]) {
+    for (const [lang, figure, credit] of [["en", "At stake a year", "Source: the canvas from"], ["de", "Risiko pro Jahr", "Quelle: das Canvas von"]]) {
       await page.goto(`${URL_BASE}?lang=${lang}&guide=0`, { waitUntil: "load" });
       await page.waitForSelector('html[data-boot="ready"]', { timeout: 30000 });
       const name = (await page.locator(".app-header .brand-name").innerText()).replace(/\s+/g, " ").trim();
       if (name !== "Business Model Canvas Challenger") found.push(`the ${lang} page is named "${name}"`);
-      const tiles = await page.locator(".app-header .kpi").count();
+      const tiles = await page.locator(".vc-figures .kpi").count();
       const label = (await page.locator("#kpi-stake .vc-stat__label").innerText()).trim();
       if (tiles !== 3 || label !== figure) found.push(`the ${lang} page shows ${tiles} key figures, the first "${label}"`);
       const line = (await page.locator(".stage .credit").innerText()).replace(/\s+/g, " ").trim();
