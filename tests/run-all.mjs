@@ -29,7 +29,9 @@ const SUITES = [
   { id: "storage", what: "nothing is kept: storage only for the theme, the language and the guide's note, in the code and in the browser, a played run and a live run with a planted key included", file: "tests/storage.mjs", browser: true, vici: true },
   { id: "shell", what: "the page in Chromium: English first, the switch without a reload, the guide, the figures, the talk bar, the credit", file: "tests/shell.mjs", browser: true },
   { id: "presenter", what: "each scenario played offline in both languages with other choices: tiles, canvas and summary agree with the engine; no block named in the other language", file: "tests/presenter.mjs", browser: true },
-  { id: "play", what: "Play's timing and stops, the keys, a link to a later step, the address and the focus", file: "tests/play.mjs", browser: true },
+  { id: "steps", what: "nothing moves by itself: the bar's actions, the stepper, the keys, a link to a later step, the address and the focus", file: "tests/steps.mjs", browser: true },
+  { id: "idle", what: "the 30-second idle gate: every step in both languages, a live start and the guide stand still; Vici's auto-advance check", file: "tests/idle.mjs", browser: true, vici: true },
+  { id: "exhibit", what: "the exhibit screen on every step in both languages: band, claim with its figure, key figures, numbered exhibits with sources, decision bar, byline; Vici's exhibit and count checks", file: "tests/exhibit.mjs", browser: true, vici: true },
   { id: "live-requests", what: "a live run's requests on each setting: model, effort, thinking, schema, headers, the key only to the API; one repair; Abort", file: "tests/live-requests.mjs", browser: true },
   { id: "live-budget", what: "the budget cap: no request whose worst case passes it, the step's minimum, the stop, the meter within 1e-9", file: "tests/live-budget.mjs", browser: true },
   { id: "live-errors", what: "every API error in plain words in both languages, the retries and their waits, no key in a message", file: "tests/live-errors.mjs", browser: true },
@@ -43,7 +45,7 @@ const SUITES = [
   { id: "access", what: "the keyboard alone through a scenario and a live run, a visible focus at every stop, reduced motion, names and ids", file: "tests/access.mjs", browser: true },
   { id: "from-file", what: "opened from a file the page says what to do in its language and links the live site; served, the help never shows", file: "tests/from-file.mjs", browser: true },
   { id: "vici", what: "Vici's own checks on the page, on every step and every live screen rendered in both languages, the dictionaries, the scenarios, the docs; vici/ byte for byte", file: "tests/vici.mjs", browser: true, vici: true },
-  { id: "hexagon", what: "nothing round: the tool's files, and the rendered page in both themes", file: "tests/hexagon.mjs", browser: true }
+  { id: "shape", what: "Vici 2.0's square corners: the tool's files, and the rendered page in both themes", file: "tests/shape.mjs", browser: true }
 ];
 
 const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));

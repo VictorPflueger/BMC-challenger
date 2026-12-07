@@ -9,7 +9,6 @@ import { STEP } from "./run.js";
 import { SECTORS } from "../data/kpis.js";
 import { LIMITS } from "./guards.js";
 import { BLOCKS } from "./canvas.js";
-import { secondButton } from "./view.js";
 
 const STEP_NAMES = ["start", "complete", "challenge", "assess", "adapt", "summary"];
 const stepName = (n, lang) => t(`p.step.${STEP_NAMES[n]}`, null, lang);
@@ -47,9 +46,11 @@ export function panelLiveStart(ctx, on) {
 export function liveWords(ctx) {
   const { lang, step } = ctx;
   if (step === STEP.start) {
+    // The claim's figure: the nine blocks to fill, and once the run has started, how many the person filled.
+    const filled = BLOCKS.filter((b) => (ctx.sc.entered.blocks[b] || []).length > 0).length;
     return ctx.live.started
-      ? { title: t("live.st.started", { company: ctx.sc.company.name }, lang), lead: t("live.st.startedLead", null, lang) }
-      : { title: t("live.st.title", null, lang), lead: t("live.st.lead", null, lang) };
+      ? { title: t("live.st.started", { company: ctx.sc.company.name, filled }, lang), mark: t("fig.ofNine", { n: filled }, lang), lead: t("live.st.startedLead", null, lang) }
+      : { title: t("live.st.title", null, lang), mark: t("live.st.mark", null, lang), lead: t("live.st.lead", null, lang) };
   }
   return { title: t("live.st.notrun", { step: stepName(step, lang) }, lang), lead: stopWords(ctx) };
 }
@@ -77,35 +78,20 @@ export function stopWords(ctx) {
   return t(`err.${s.cause}`, { detail: s.detail || "" }, lang);
 }
 
-/** The AI notice, beside every action that sets agents to work. */
-const aiTag = (lang) => h("span", { class: "vc-tag vc-tag--feature ai-notice" }, icon("sparkle"), t("p.ai", null, lang));
-
 /**
- * The bar under the story in a live run: what the person can do here and now. Returns { kind, el }.
- * kinds: turn (the person acts: start, review, decide, take the report), work (an agent works), stop
- * (the run stopped, with the report of what is done once a step is), wait (a step behind the run's front).
+ * The decision bar of a live run, as a spec for fillTurn (js/view.js): while an agent works, who works,
+ * for how long, with Abort; after a stop, why and what next; where the run waits for the person, Your turn
+ * with the AI notice beside the action that sets agents to work. null: the simulation's bar, as at Adapt
+ * (where the caller adds the notice) and on a step already done.
  */
 export function liveBar(ctx, on) {
   const { lang, step, reached } = ctx;
   const L = ctx.live;
-  const cta = (label, action, extra = "") => h("button", { type: "button", class: ["vc-button", "cta", extra], id: "btn-cta", on: { click: () => on.bar(action) } }, label, icon(action === "abort" ? "stop" : action === "report" ? "download" : "chevron-right"));
-  // A turn that sets agents to work carries the AI notice; the report's does not, as it starts none.
-  const turn = (heading, text, label, action, kind = "turn", { secondary = null, agents = kind === "turn" } = {}) => ({
-    kind,
-    el: h("div", { class: "vc-callout turn turn-bar live-turn", role: "status" },
-      h("span", { class: "vc-callout__cell", "aria-hidden": "true" }, icon(kind === "stop" ? "warning" : "hand")),
-      h("div", { class: "vc-callout__body" }, h("p", { class: "vc-callout__title" }, heading), h("p", { class: "turn-text" }, text)),
-      agents ? aiTag(lang) : null,
-      secondary ? secondButton(secondary, on) : null,
-      cta(label, action, kind === "turn" || action === "report" ? "vc-attention" : ""))
-  });
+  const primary = (label, action, extra = {}) => ({ label, action, id: "btn-cta", ...extra });
+  const turn = (heading, text, label, action, kind = "turn", { secondary = null, agents = kind === "turn" } = {}) =>
+    ({ kind, heading, text, ai: agents, secondary, primary: primary(label, action, { attention: kind === "turn" || action === "report" }) });
   if (L.status === "working") {
-    return {
-      kind: "work",
-      el: h("div", { class: "story-foot live-work", role: "status" },
-        h("p", { class: "foot-note live-agent" }, h("span", { class: "vc-spinner", "aria-hidden": "true" }), h("span", {}, t(`live.agent.${L.agent}`, null, lang)), " · ", h("span", { id: "live-seconds" }, t("live.seconds", { s: L.seconds }, lang))),
-        cta(t("live.abort", null, lang), "abort", "vc-button--secondary"))
-    };
+    return { kind: "work", busy: true, heading: "", text: [h("span", { class: "live-agent" }, t(`live.agent.${L.agent}`, null, lang)), " · ", h("span", { id: "live-seconds" }, t("live.seconds", { s: L.seconds }, lang))], primary: primary(t("live.abort", null, lang), "abort", { quiet: true }) };
   }
   // A run that stopped after a step offers the report of what is done, with Start again beside it.
   if (L.status === "stopped" && step >= reached) {
@@ -119,7 +105,7 @@ export function liveBar(ctx, on) {
     return turn(t("turn.title", null, lang), t("live.end", null, lang), t("rp.cta", null, lang), "report", "turn", { secondary: { label: t("live.again", null, lang), action: "again" }, agents: false });
   }
   if (step < reached) return null; // Next, as in the simulation
-  return { kind: "wait", el: h("div", { class: "story-foot" }, h("p", { class: "foot-note" }, t("live.wait", null, lang)), cta(t("live.back", null, lang), "simulation", "vc-button--secondary")) };
+  return { kind: "wait", heading: "", text: t("live.wait", null, lang), primary: primary(t("live.back", null, lang), "simulation", { quiet: true }) };
 }
 
 /**

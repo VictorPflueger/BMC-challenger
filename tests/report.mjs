@@ -160,7 +160,7 @@ async function download(page, button) {
 const tiles = (page) => page.evaluate(() => Object.fromEntries(["stake", "pressure", "cost"].map((id) => {
   const el = document.getElementById(`kpi-${id}`);
   const was = el.querySelector(".vc-stat__was");
-  return [id, { main: el.querySelector(".kpi-main")?.textContent.trim() || "", was: was && !was.hidden ? was.textContent.trim() : "", note: el.querySelector(".kpi-note")?.textContent.trim() || "" }];
+  return [id, { main: [...el.querySelector(".vc-stat__value").childNodes].filter((n) => !n.classList?.contains("vc-stat__was")).map((n) => n.textContent).join("").trim() || "", was: was && !was.hidden ? was.textContent.trim() : "", note: el.querySelector(".kpi-note")?.textContent.trim() || "" }];
 })));
 /** The three key figures on the report's second page. */
 const reportFigures = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll("#report .report-figure")].map((f) => [f.dataset.kpi, {
@@ -329,7 +329,7 @@ async function chooseOther(page) {
   }
   await page.click("#btn-cta");
   await page.waitForFunction(() => window.BMC.state.applied === true);
-  await page.click("#btn-next");
+  await page.click("#btn-cta");
   await page.waitForSelector('body[data-step="summary"]');
 }
 
@@ -383,7 +383,7 @@ async function ui() {
   const bar = await p.page.evaluate(() => {
     const cta = document.getElementById("btn-cta");
     const second = document.getElementById("btn-second");
-    return { kind: document.getElementById("bar").dataset.kind, title: document.querySelector("#bar .vc-callout__title")?.textContent.trim(), cta: cta?.textContent.trim(), attention: cta?.classList.contains("vc-attention"), primary: cta && !cta.classList.contains("vc-button--secondary"), second: second?.textContent.trim(), secondary: second?.classList.contains("vc-button--secondary"), hint: document.querySelector('#steps .vc-step[data-step="summary"] .vc-step__hint')?.textContent.trim(), buttons: document.querySelectorAll("#bar button").length };
+    return { kind: document.getElementById("bar").dataset.kind, title: document.querySelector("#bar .vc-turn__title")?.textContent.trim(), cta: cta?.textContent.trim(), attention: cta?.classList.contains("vc-attention"), primary: cta && !cta.classList.contains("vc-button--secondary"), second: second?.textContent.trim(), secondary: second?.classList.contains("vc-button--secondary"), hint: document.querySelector('#steps .vc-step[data-step="summary"] .vc-step__hint')?.textContent.trim(), buttons: document.querySelectorAll("#bar button:not(#btn-back):not(#live)").length };
   });
   check(bar.kind === "turn" && bar.title === EN["turn.title"] && bar.cta === EN["rp.cta"] && bar.attention && bar.primary && bar.second === EN["turn.end.action"] && bar.secondary && bar.buttons === 2 && bar.hint === EN["turn.title"],
     `at Summary the bar says "${EN["turn.title"]}" with one primary action, "${EN["rp.cta"]}", and "${EN["turn.end.action"]}" beside it; the step says "${EN["turn.title"]}"`);
@@ -418,7 +418,7 @@ async function ui() {
   await p.page.click("#btn-back");
   const elsewhere = await p.page.evaluate(() => { window.dispatchEvent(new Event("beforeprint")); const copy = !!document.querySelector("[data-vc-print]"); window.dispatchEvent(new Event("afterprint")); return copy; });
   check(!elsewhere, "Ctrl+P at another step prints the page as it is, without the report");
-  await p.page.click("#btn-next");
+  await p.page.click("#btn-cta");
   await p.page.click("#btn-second");
   const back = await p.page.evaluate(() => ({ step: window.BMC.state.step, reached: window.BMC.state.reached }));
   check(back.step === 0 && back.reached === 0, `"${EN["turn.end.action"]}" goes back to the start`);

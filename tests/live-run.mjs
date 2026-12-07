@@ -15,7 +15,7 @@ const results = [];
 const check = (ok, what, detail = "") => results.push({ ok: !!ok, what, detail });
 const server = await serveStatic(APP_ROOT, port(9217));
 const browser = await launchBrowser();
-const tiles = (p) => p.evaluate(() => Object.fromEntries(["stake", "pressure", "cost"].map((k) => [k, { main: document.querySelector(`#kpi-${k} .kpi-main`).textContent.trim(), note: document.querySelector(`#kpi-${k} .kpi-note`).textContent.trim() }])));
+const tiles = (p) => p.evaluate(() => Object.fromEntries(["stake", "pressure", "cost"].map((k) => [k, { main: [...document.getElementById(`kpi-${k}`).querySelector(".vc-stat__value").childNodes].filter((n) => !n.classList?.contains("vc-stat__was")).map((n) => n.textContent).join("").trim(), note: document.querySelector(`#kpi-${k} .kpi-note`).textContent.trim() }])));
 
 try {
   // The simulation's figures for S1, as its Assess step shows them with the recorded run.
@@ -34,8 +34,8 @@ try {
   await p.goto(`${server.base}?guide=0`);
   await p.waitForSelector('html[data-boot="ready"]');
   await live.enter(p);
-  const start = await p.evaluate(() => ({ tape: document.getElementById("mode-text").textContent, tip: document.getElementById("tip-mode").textContent, fictional: document.querySelector(".fictional").hidden, play: document.getElementById("play").hidden, form: !!document.getElementById("live-name"), url: location.search }));
-  check(start.tape === EN["p.mode.live"] && start.tip === EN["p.mode.tip.live"] && start.fictional && start.play && start.form && !/scenario|step/.test(start.url), "Run it live puts LIVE on the tape with its own tooltip, opens the Start form, hides Play and the fictional label, and keeps the address bare", JSON.stringify(start));
+  const start = await p.evaluate(() => ({ tape: document.getElementById("mode-text").textContent, tip: document.getElementById("tip-mode").textContent, fictional: document.querySelector(".fictional").hidden, play: !document.getElementById("play"), form: !!document.getElementById("live-name"), url: location.search }));
+  check(start.tape === EN["p.mode.live"] && start.tip === EN["p.mode.tip.live"] && start.fictional && start.play && start.form && !/scenario|step/.test(start.url), "Run it live puts LIVE on the tape with its own tooltip, opens the Start form, has no Play, hides the fictional label, and keeps the address bare", JSON.stringify(start));
   const waiting = await tiles(p);
   check(waiting.stake.main === "…" && waiting.stake.note === EN["kpi.wait.analyst"] && waiting.pressure.main === "…" && waiting.pressure.note === EN["kpi.wait.redteam"] && waiting.cost.main === "…", "before the agents answer, each tile shows … and what it waits for", JSON.stringify(waiting));
 

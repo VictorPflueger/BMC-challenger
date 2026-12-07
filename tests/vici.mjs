@@ -69,7 +69,7 @@ for (const m of JSON.stringify(example).matchAll(/"id":\s*"([a-z]+-\d+|[a-z_]+\.
 
 // ---- the checks can fail ----------------------------------------------------------------------------
 control(guideProblems(html.replace(/<dialog\b[^>]*vc-guide[\s\S]*?<\/dialog>/g, "")).length > 0, "control: guideProblems catches a page without its guides");
-control(guideProblems(html.replace('<div class="kpis"', '<p class="vc-stat" data-vc-kpi="Blocks checked" data-vc-kpi-de="Geprüfte Bausteine">6</p><div class="kpis"')).some((p) => /Blocks checked|Geprüfte Bausteine/.test(p)), "control: guideProblems catches a key figure no How it works chapter explains");
+control(guideProblems(html.replace('<div class="vc-figures kpis"', '<p class="vc-stat" data-vc-kpi="Blocks checked" data-vc-kpi-de="Geprüfte Bausteine">6</p><div class="vc-figures kpis"')).some((p) => /Blocks checked|Geprüfte Bausteine/.test(p)), "control: guideProblems catches a key figure no How it works chapter explains");
 control(bylineProblems(html.replace(/href="https:\/\/victorpflueger\.github\.io\/VIP\/index\.html"/, 'href="#"')).length > 0, "control: bylineProblems catches a byline without the website link");
 control(writingProblems(page(["The canvas scores 77 — much more."])).length > 0 && writingProblems(page(["A seamless canvas."])).length > 0, "control: writingProblems catches an em dash and a stock word");
 control(recordIdProblems("<p>The weakest figure is cost_per_teu, see value-1.</p>", IDS).length === 2 && !recordIdProblems("<p>The weakest figure is the cost per container.</p>", IDS).length, "control: recordIdProblems catches a KPI id and an item id on a screen, and passes names");
@@ -88,15 +88,16 @@ const w = writingProblems(html);
 check(!w.length, `index.html keeps Vici's writing rules${w.length ? `: ${w.join("; ")}` : ""}`);
 const a = aiNoticeProblems(html);
 check(canRunLive(html) && !a.length, `the page can start a live run and says "${AI_NOTICE.en}"${a.length ? `: ${a.join("; ")}` : ""}`);
-check(new RegExp(`id="live"[^>]*>[\\s\\S]*?</button>\\s*<span class="vc-tag vc-tag--feature[^"]*"[^>]*>[\\s\\S]{0,160}${esc(AI_NOTICE.en)}</span>`).test(html), "the AI notice stands in a lilac tag right beside Run it live");
+// Run it live is drawn at the decision bar's end by js/app.js (drawBarEnds); its AI notice is the next thing in the same group.
+check(/h\("button", \{[^}]*id: "live"[^}]*\}[^\n]*\n\s*hasAi \? null : h\("span", \{ class: "vc-tag vc-tag--feature ai-notice" \}, icon\("sparkle"\), h\("span", \{\}, t\("p\.ai"\)\)\)/.test(read("js/app.js")), "the AI notice stands in an AI tag right beside Run it live, at the decision bar's end");
 check(new RegExp(`<footer class="vc-dialog__footer vc-live__footer">\\s*<span class="vc-tag vc-tag--feature"[^>]*>[\\s\\S]{0,160}${esc(AI_NOTICE.en)}</span></span>\\s*<button[^>]*id="live-start"`).test(html), "the AI notice stands in a lilac tag right beside Start the live run, in the dialog's footer");
 const DE = (await mod("js/i18n/de.js")).default;
 const EN = (await mod("js/i18n/en.js")).default;
 check(EN["p.ai"] === AI_NOTICE.en && DE["p.ai"] === AI_NOTICE.de, `the German page says "${AI_NOTICE.de}"`);
-const header = (html.match(/<header class="app-header"[\s\S]*?<\/header>/) || [""])[0];
+const header = (html.match(/<header class="vc-header app-header"[\s\S]*?<\/header>/) || [""])[0];
 check(/>SIMULATION</.test(header), "the header says SIMULATION, in capitals");
-const strip = (html.match(/<\/header>(?:\s*<!--[\s\S]*?-->)?\s*<div class="intro"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)?<nav/) || [])[1] || "";
-check(/<p class="intro-text"[^>]*>[^<]{40,240}<\/p>/.test(strip) && /fictional companies/.test(strip) && /your Claude key/.test(strip) && /class="vc-byline"/.test(strip), "the strip under the header says what the prototype does and how real its data is, beside the byline");
+const strip = (html.match(/<footer class="vc-screen__foot">([\s\S]*?)<\/footer>/) || [])[1] || "";
+check(/<p class="foot-text"[^>]*>[^<]{40,240}<\/p>/.test(strip) && /fictional companies/i.test(strip) && /your own key/.test(strip) && /class="vc-byline"/.test(strip), "the screen's foot says what the prototype does and how real its data is, beside the byline");
 check((html.match(/class="vc-byline"/g) || []).length === 1, "the page carries one byline");
 check(IDS.size >= 130 && [...IDS].some((id) => /^[a-z]+-\d+$/.test(id)), `the data's ids are known (${IDS.size}, e.g. ${[...IDS].slice(0, 3).join(", ")})`);
 

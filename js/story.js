@@ -3,8 +3,8 @@
 // title, a block its name, an option its title.
 //
 // A step's title answers one question with its figure, and once the person has decided it states the
-// result (Vici, Presenting step by step). The lead says what the agents did, in a sentence or two; Play
-// times each step by the words of its title and lead.
+// result (Vici, Presenting step by step). The title is the screen's claim: its figure, named in mark, goes
+// under the highlighter. The lead says what the agents did, in a sentence or two.
 
 import { t, tn } from "./i18n/index.js";
 import { fmtMoney, fmtPartMoney, fmtPressure, fmtCents, fmtDate } from "./format.js";
@@ -25,7 +25,8 @@ export function writerText(text, run, lang) {
 }
 
 /**
- * The title and lead of a step. ctx: { sc, run, step, reached, applied, lang }.
+ * The claim and lead of a step. ctx: { sc, run, step, reached, applied, lang }. mark is the figure in the
+ * claim that goes under the highlighter.
  */
 export function stepWords(ctx) {
   const { sc, run, step, applied, lang } = ctx;
@@ -37,31 +38,35 @@ export function stepWords(ctx) {
     case STEP.start:
       return {
         title: t("st.start.title", { company: sc.company.name, filled: filledBlocks(sc) }, lang),
+        mark: t("fig.ofNine", { n: filledBlocks(sc) }, lang),
         lead: t("st.start.lead", null, lang)
       };
     case STEP.complete:
       return {
         title: kept === ai.length ? t("st.complete.title", { n: ai.length }, lang) : t("st.complete.kept", { kept, n: ai.length }, lang),
+        mark: kept === ai.length ? tn("fig.items", ai.length, {}, lang) : String(kept),
         lead: t("st.complete.lead", null, lang)
       };
     case STEP.challenge:
       return {
         title: t("st.challenge.title", { n: before.count, pressure: fmtPressure(before.pressure.before, before.pressure.of, lang) }, lang),
+        mark: fmtPressure(before.pressure.before, before.pressure.of, lang),
         lead: sources ? tn("st.challenge.lead", sources, { date: fmtDate(sc.answers.signals[0].read_on || sc.as_of, lang, "short") }, lang) : t("st.challenge.leadNone", null, lang)
       };
     case STEP.assess:
       return {
         title: t("st.assess.title", { stake: fmtPartMoney(before.atStake, before.priced, before.count, lang) }, lang),
+        mark: fmtPartMoney(before.atStake, before.priced, before.count, lang),
         lead: t("st.assess.lead", null, lang)
       };
     case STEP.adapt:
       return applied
-        ? { title: t("st.adapt.done", { left: fmtPartMoney(run.after.left, run.after.priced, run.after.count, lang), stake: fmtMoney(before.atStake, lang) }, lang), lead: t("st.adapt.doneLead", null, lang) }
-        : { title: t("st.adapt.title", { n: before.count }, lang), lead: t("st.adapt.lead", null, lang) };
+        ? { title: t("st.adapt.done", { left: fmtPartMoney(run.after.left, run.after.priced, run.after.count, lang), stake: fmtMoney(before.atStake, lang) }, lang), mark: fmtPartMoney(run.after.left, run.after.priced, run.after.count, lang), lead: t("st.adapt.doneLead", null, lang) }
+        : { title: t("st.adapt.title", { n: before.count }, lang), mark: tn("fig.issues", before.count, {}, lang), lead: t("st.adapt.lead", null, lang) };
     default:
       return {
         // A live run's summary keeps the language it was written in, its figures too. The Writer wrote it:
-        // the lead opens with the lilac AI tag (ai).
+        // the lead opens with the AI's tag (ai). The claim's figure is the first one the Writer gave it.
         title: writerText(sc.answers.summary.headline, run, ctx.live?.lang || lang),
         lead: writerText(sc.answers.summary.situation, run, ctx.live?.lang || lang),
         ai: true
@@ -71,7 +76,8 @@ export function stepWords(ctx) {
 
 /**
  * What the bar under the story says and does. Returns { kind: "turn" | "next", heading, text, label,
- * action, secondary }: "turn" where the person acts (with vc-attention), "next" where Play may move on.
+ * action, secondary }: "turn" where the person acts (with vc-attention), "next" where the story goes on
+ * to the next step when the person presses it; nothing moves on by itself.
  * action names what the button does: start, challenge, apply, report or go; secondary, at Summary, is
  * the quieter way on (restart).
  */
@@ -91,7 +97,8 @@ export function barWords(ctx) {
   }
   // The run ends in its report: the bar offers it, with another company beside it.
   if (step === STEP.summary) return { kind: "turn", heading: t("turn.title", null, lang), text: t("rp.turn", null, lang), label: t("rp.cta", null, lang), action: "report", secondary: { label: t("turn.end.action", null, lang), action: "restart" } };
-  return { kind: "next", heading: "", text: "", label: t(`next.${["", "challenge", "assess", "adapt", "summary"][step] || "complete"}`, null, lang), action: "go" };
+  const to = ["", "challenge", "assess", "adapt", "summary"][step] || "complete";
+  return { kind: "next", heading: "", text: t(`bar.${to}`, null, lang), label: t(`next.${to}`, null, lang), action: "go" };
 }
 
 /**

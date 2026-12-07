@@ -72,14 +72,16 @@ try {
   check(await page.getAttribute('.lang-option[data-lang="en"]', "aria-pressed") === "true" && await page.getAttribute('.lang-option[data-lang="de"]', "aria-pressed") === "false", "the language switch marks EN as chosen");
 
   // ---- the header, the talk bar and the canvas ---------------------------------------------------------------
-  const tiles = await page.evaluate(() => [...document.querySelectorAll(".app-header .kpis .kpi.vc-stat[data-vc-kpi]")].map((el) => ({
-    id: el.id, state: el.dataset.state, value: el.querySelector(".kpi-main")?.textContent, note: el.querySelector(".kpi-note")?.textContent,
-    right: el.getBoundingClientRect().right, top: el.getBoundingClientRect().top
+  const tiles = await page.evaluate(() => [...document.querySelectorAll(".vc-screen__head .vc-figures .kpi.vc-stat[data-vc-kpi]")].map((el) => ({
+    id: el.id, state: el.dataset.state, value: [...el.querySelector(".vc-stat__value").childNodes].filter((n) => !n.classList?.contains("vc-stat__was")).map((n) => n.textContent).join(""), note: el.querySelector(".kpi-note")?.textContent,
+    right: el.getBoundingClientRect().right, left: el.getBoundingClientRect().left, top: el.getBoundingClientRect().top
   })));
   const width = await page.evaluate(() => document.documentElement.clientWidth);
-  check(tiles.map((x) => x.id).join() === "kpi-stake,kpi-pressure,kpi-cost", `the header holds the three key figures (${tiles.map((x) => x.id).join(", ")})`);
+  check(tiles.map((x) => x.id).join() === "kpi-stake,kpi-pressure,kpi-cost", `the screen's head holds the three key figures (${tiles.map((x) => x.id).join(", ")})`);
   check(tiles.every((x) => x.state === "ready" && x.note) && tiles[0]?.value === EXPECTED.stake && tiles[1]?.value === EXPECTED.pressure && /^≈ €\d/.test(tiles[2]?.value || ""), `before anything runs the figures answer: ${EXPECTED.stake} at stake, ${EXPECTED.pressure} under pressure and the cost of a live run, each with what it rests on (${tiles.map((x) => `${x.value} ${x.note}`).join(" | ")})`);
-  check(tiles.length === 3 && Math.max(...tiles.map((x) => x.right)) > width - 40 && Math.max(...tiles.map((x) => x.top)) < 80, "the figures stand at the top right");
+  const bodyTop = await page.evaluate(() => document.querySelector(".vc-screen__body").getBoundingClientRect().top);
+  const claimRight = await page.evaluate(() => document.getElementById("step-title").getBoundingClientRect().right);
+  check(tiles.length === 3 && Math.max(...tiles.map((x) => x.right)) >= width - 48 && Math.max(...tiles.map((x) => x.top)) < bodyTop && Math.min(...tiles.map((x) => x.left ?? x.right)) >= claimRight, "the figures stand at the top right, beside the claim and above the exhibits");
   check((await page.textContent("#mode-text")) === "SIMULATION", "the header says SIMULATION");
   const talk = await page.evaluate(() => ({
     play: document.getElementById("play")?.disabled,
@@ -89,10 +91,10 @@ try {
   }));
   check(talk.steps.map((s) => s.id).join() === "start,complete,challenge,assess,adapt,summary", `the talk bar has the six steps in order (${talk.steps.map((s) => s.id).join(", ")})`);
   check(talk.steps[0]?.current === "step" && !talk.steps[0].disabled && talk.steps.slice(1).every((s) => s.disabled), "Start is the current step; the other five wait until the run starts");
-  check(talk.play === false && talk.live === false, "Play is ready, and so is Run it live (from 0.3.0)");
-  check(talk.notice === EN["p.ai"] && await visible(page, ".ai-notice"), `the lilac AI notice stands beside Run it live ("${talk.notice}")`);
+  check(talk.play === undefined && talk.live === false, "nothing plays by itself: there is no Play control, and Run it live is ready");
+  check(talk.notice === EN["p.ai"] && await visible(page, ".ai-notice"), `the AI notice stands beside Run it live ("${talk.notice}")`);
   const credit = await page.evaluate(() => {
-    const c = document.querySelector(".stage .canvas + .credit-row > .credit");
+    const c = document.querySelector(".vc-exhibit #canvas + .vc-exhibit__source.credit-row > .credit");
     const links = c ? [...c.querySelectorAll("a")].map((a) => [a.textContent, a.href]) : [];
     return { text: c?.textContent.replace(/\s+/g, " ").trim(), links };
   });
@@ -112,7 +114,7 @@ try {
   check(await visible(page, '[data-vc-guide-open="guide-de"]') && !(await visible(page, '[data-vc-guide-open="guide-en"]')), "the header now shows the German guide's button only");
   check(await page.getAttribute('.lang-option[data-lang="de"]', "aria-pressed") === "true", "the language switch marks DE as chosen");
   check((await page.evaluate(() => localStorage.getItem("bmc.lang"))) === "de", "the choice is remembered under bmc.lang");
-  const deCredit = await page.evaluate(() => document.querySelector(".stage .canvas + .credit-row > .credit")?.textContent.replace(/\s+/g, " ").trim());
+  const deCredit = await page.evaluate(() => document.querySelector(".vc-exhibit #canvas + .vc-exhibit__source.credit-row > .credit")?.textContent.replace(/\s+/g, " ").trim());
   check(deCredit?.startsWith(DE["p.credit.label"]) && deCredit.includes("Strategyzer.com"), `the credit stays under the canvas in German: ${deCredit}`);
   await page.click('[data-vc-guide-open="guide-de"]');
   check((await openGuides(page)).join() === "guide-de", "the header's button opens the German guide");

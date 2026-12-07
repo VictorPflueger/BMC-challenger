@@ -1,10 +1,10 @@
 # Data sources
 
-Version 1.0.0. Where the tool's data comes from, with the date each source was read. The three simulated companies are fictional; the laws, prices and market facts they meet are real, each checked at its source on the day the scenario was written and listed below under "The scenarios' facts". `tools/check-scenarios.mjs` fails when a scenario cites a fact or a source this file lacks.
+Version 2.0.0. Where the tool's data comes from, with the date each source was read. The three simulated companies are fictional; the laws, prices and market facts they meet are real, each checked at its source on the day the scenario was written and listed below under "The scenarios' facts". `tools/check-scenarios.mjs` fails when a scenario cites a fact or a source this file lacks.
 
 ## The Business Model Canvas
 
-The canvas is Strategyzer AG's. Its terms for its tools, read on 23 November 2026 at https://strategyzer.com/legal/usage-of-our-tools and again, unchanged, on 24 November for 1.0.0, release the canvas under a Creative Commons licence and ask for this credit:
+The canvas is Strategyzer AG's. Its terms for its tools, read on 23 November 2026 at https://strategyzer.com/legal/usage-of-our-tools and again, unchanged, on 24 November, release the canvas under a Creative Commons licence and ask for this credit:
 
 > The text and link Strategyzer.com should be clearly visible and legible under every canvas.
 

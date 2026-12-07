@@ -1,8 +1,8 @@
 # Review of what was taken
 
-Version 1.0.0. Every file this tool took from Vici or a sister prototype, how and why (brief 5.4). The plan's file-by-file reuse map is PLAN.md, Appendix A; this list holds what the repository carries now. The sources, read on 23 and 24 November 2026:
+Version 2.0.0. Every file this tool took from Vici or a sister prototype, how and why (brief 5.4). The plan's file-by-file reuse map is PLAN.md, Appendix A; this list holds what the repository carries now. The sources, read on 23 and 24 November 2026, and for 2.0.0 on 7 December 2026:
 
-- ViciDesign at 20e47d7 on `main`, Victor's design system, with the live-run dialog the SWOT Challenger added (its pull request #36) and its fit for every window (#41), the Prototype Ideator's fixes of 0.3.0 (#35, #37, #38 and #39) and its honeycomb (#45), the PESTEL Challenger's report pages (#40), which this tool's report uses, its dialog and report fixes of 1.0.0 (#42, #44), the SWOT Challenger's report that prints in the light scheme (#46), the PESTEL Challenger's targets of 40 px (#47) this tool's acknowledgement, which takes 40 px too (#48), and its compact form for one area of a framework view (#49)
+- ViciDesign at bc5a0e6 on `main`, its 2.0.0, for the rebuild of 2.0.0; before it, ViciDesign at 20e47d7, Victor's design system, with the live-run dialog the SWOT Challenger added (its pull request #36) and its fit for every window (#41), the Prototype Ideator's fixes of 0.3.0 (#35, #37, #38 and #39) and its honeycomb (#45), the PESTEL Challenger's report pages (#40), which this tool's report uses, its dialog and report fixes of 1.0.0 (#42, #44), the SWOT Challenger's report that prints in the light scheme (#46), the PESTEL Challenger's targets of 40 px (#47) this tool's acknowledgement, which takes 40 px too (#48), and its compact form for one area of a framework view (#49)
 - the Prototype Ideator at ec368c3, its M1: the fact audit and the DOM helper the set shares
 - the Prototype Ideator at 532e0f5, its `main` after M2: the live client the set shares, which it merged first (ec368c3)
 - the Sovereignty Assessment 2.0.0 at 35c0dea: the newest live client and the bilingual build
@@ -15,13 +15,13 @@ Version 1.0.0. Every file this tool took from Vici or a sister prototype, how an
 
 | File | From | Why |
 |---|---|---|
-| `vici/` (20 files, listed in its README) | ViciDesign | Standing requirement 1: Vici's files unchanged, at a named commit; `tests/vici.mjs` and `tests/vici-files.mjs` compare them byte for byte |
+| `vici/` (Vici's dist and assets folders whole, listed in its README) | ViciDesign at bc5a0e6 | Standing requirement 1: Vici's files unchanged, at a named commit; `tests/vici.mjs` and `tests/vici-files.mjs` compare them byte for byte |
 | `js/risk.js` | SWOT Challenger | Shared by the set (brief 4.1): bands, probabilities, expected values, the totals and the money format |
 | `data/kpis.js` | SWOT Challenger | Shared: the sector KPI library |
 | `schemas/strategy-challenge-1.json` and `schemas/strategy-challenge-1.js` | SWOT Challenger | Shared: the handoff schema, and the same as a module the page can import |
 | `tests/kpis.mjs` | SWOT Challenger | The checks of the shared KPI library, the same in every tool that holds it |
 | `tests/tokens.mjs` | Sovereignty Assessment | Vici's colour checks, the same file in every prototype; this tool's pairs are in `tests/lib/prototype.mjs` |
-| `tests/hexagon.mjs` | Data Quality Agent, the same in the Sovereignty Assessment | Vici's hexagon rule; this tool's tour is in `tests/lib/prototype.mjs` |
+| `tests/shape.mjs` | Data Quality Agent's hexagon test, the same in the Sovereignty Assessment | Renamed and turned to Vici 2.0's square corners in 2.0.0 (Vici's form rule); this tool's tour is in `tests/lib/prototype.mjs` |
 | `tests/vici-files.mjs` | Data Quality Agent | `vici/` holds exactly the files its README lists |
 | `tests/hygiene.mjs` | Sovereignty Assessment | No client, prospect, contact or meeting named in a published file |
 | `js/facts.js` (`normalise`, `evidenceCorpus`, `auditText`, `auditState`, `nextAuditState`) | Prototype Ideator | The fact audit, unchanged, so the set of four judges a figure alike; the placeholders and their filling around it are this tool's |
@@ -65,7 +65,7 @@ Version 1.0.0. Every file this tool took from Vici or a sister prototype, how an
 | `tests/from-file.mjs` | PESTEL Challenger at 907b1c7 | Its checks of the note a page opened from a file shows, in each language, served and late, with its control; here the note is the loading screen's help, which this tool already had, now with a link to the live site |
 | `tests/page-icon.mjs` | Data Quality Agent, the same in the Sovereignty Assessment | The website's card is required from 1.0.0; until then a missing card is skipped and said |
 | `tests/lib/harness.mjs` | Sovereignty Assessment | This tool's output folder, ports and storage key |
-| `tests/lib/prototype.mjs` | Data Quality Agent | This tool's name, colour pairs, hexagon tour and page icon |
+| `tests/lib/prototype.mjs` | Data Quality Agent | This tool's name, colour pairs, the shape test's tour and page icon |
 | `tests/README.md` | Sovereignty Assessment | This tool's suites and setup |
 | `.github/workflows/tests.yml` and `live-site.yml` | Both sisters | ViciDesign at this tool's pin, VIP for the page icon, the three siblings for the parity test and the Ideator for its reader |
 | `js/report_view.js` | SWOT Challenger at 31a2ac3 | Its dialog with the pages at size and the downloads, the download of a file through a link let go at once, the page's title set to the file's name while the print dialog is open, and the check for margin boxes. This tool opens the dialog from the Summary's bar instead of a card in the panel, puts the downloads in the dialog's footer and offers the report of what is done after a stopped run |
@@ -80,3 +80,5 @@ The live run of 0.3.0 is new too: the agents' prompts (`js/prompts.js`), the pip
 The report of 0.4.0 is this tool's on Vici's report pattern: `js/report.js` assembles it from the run's state, and `js/handoff.js` writes the handoff file, whose `countryCode()` and `sourcesOf()` follow the SWOT Challenger's at 31a2ac3; an accepted issue's response follows the PESTEL Challenger's file. The suites `handoff` and `report` are new.
 
 The release, 1.0.0, adds the demo scripts in English and German (`DEMO_SCRIPT.md`, `DEMO_SCRIPT.de.md`) and, in `tests/presenter.mjs`, the check that each language names the blocks only in itself.
+
+The rebuild of 2.0.0 on Vici 2.0 adds `tests/idle.mjs`, the 30-second idle gate, and `tests/exhibit.mjs`, the exhibit screen, both reading the page with Vici's own auto-advance, exhibit and count checks; `tests/steps.mjs` replaces the former Play test; `js/lang.js` keeps the language for `js/i18n/index.js`; and the gate scripts in `tools/gates/` run the ledger `history/GATES.md`.

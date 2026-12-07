@@ -88,7 +88,7 @@ export function reportNodes(ctx) {
     [tr("rp.meta.lang"), tr(`lang.${lang}`)]
   ].filter(Boolean);
   const cover = h("section", { class: "vc-report__page vc-report__cover report-page--cover", "aria-labelledby": `${id}-title` },
-    h("p", { class: "vc-report__brand" }, h("span", { class: "vc-cell vc-cell--sm vc-cell--lilac", "aria-hidden": "true" }, icon("layout")), APP.name),
+    h("p", { class: "vc-report__brand" }, icon("layout"), APP.name),
     h("div", { class: "vc-report__heading" },
       H(0, { class: "vc-report__title", id: `${id}-title` }, tr("rp.title", { company: sc.company.name })),
       h("p", { class: "vc-report__subtitle" }, s ? fill(s.headline) : tr("rp.sub.none")),
@@ -302,7 +302,7 @@ export function reportNodes(ctx) {
  */
 function canvasUnit(canvas, lang) {
   return h("div", { class: "vc-report__keep report-canvas-unit" }, canvas,
-    h("p", { class: "credit report-credit" }, t("p.credit.label", null, lang), " ", h("a", { href: CREDIT.strategyzer }, "Strategyzer.com"), " · ", h("a", { href: CREDIT.licence }, "CC BY-SA 3.0")));
+    h("p", { class: "credit report-credit" }, t("rp.credit", null, lang), " ", h("a", { href: CREDIT.strategyzer }, "Strategyzer.com"), " · ", h("a", { href: CREDIT.licence }, "CC BY-SA 3.0")));
 }
 
 /** Every mark the canvas above uses, with its word (Vici's framework legend). */

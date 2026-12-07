@@ -57,7 +57,7 @@ try {
     p.on("console", (m) => lines.push(m.text()));
     const end = await live.full(p, { preset, research: true });
     const usd = spent(api.calls);
-    const tile = await p.evaluate(() => ({ main: document.querySelector("#kpi-cost .kpi-main").textContent, note: document.querySelector("#kpi-cost .kpi-note").textContent }));
+    const tile = await p.evaluate(() => ({ main: [...document.getElementById("kpi-cost").querySelector(".vc-stat__value").childNodes].filter((n) => !n.classList?.contains("vc-stat__was")).map((n) => n.textContent).join(""), note: document.querySelector("#kpi-cost .kpi-note").textContent }));
     check(end.status === "done" && Math.abs(end.cost.usd - usd) < 1e-9 && Math.abs(end.cost.eur - usd * 0.894) < 1e-9 && end.cost.requests === api.calls.length,
       `${preset}: the meter equals usage times price plus $0.01 a search, at 0.894, within 1e-9 ($${usd.toFixed(6)})`, JSON.stringify({ meter: end.cost, usd }));
     check(/€0\.50/.test(tile.note) && tile.main !== "…", `${preset}: the Session cost tile shows the spend with the cap in its note`, JSON.stringify(tile));

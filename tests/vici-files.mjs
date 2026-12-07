@@ -65,3 +65,4 @@ if (failed) {
   process.exit(1);
 }
 console.log("\nvici/ holds exactly the files its README lists.");
+console.log("VICI FILES OK");

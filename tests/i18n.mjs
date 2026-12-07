@@ -40,14 +40,13 @@ const SAME_ALLOWED = new Map([
   ["app.name", "the tool's name"],
   ["p.byline.tip", "\"Website\" is German too"],
   ["p.step.start", "\"Start\" is German too"],
-  ["p.play.pause", "\"Pause\" is German too"],
   ["live.name.scout", "the Scout is the agent's name in both"],
   ["live.name.analyst", "\"Analyst\" is German too"]
 ]);
 const same = en.filter((k) => EN[k] === DE[k] && /\p{L}{4,}/u.test(EN[k]) && !/^[\p{Lu}\s-]+$/u.test(EN[k]) && !/^\{/.test(EN[k]));
 const untranslated = same.filter((k) => !SAME_ALLOWED.has(k));
 check(!untranslated.length, `every text is translated (the same in both only for ${SAME_ALLOWED.size} names)`, untranslated.map((k) => `${k}: "${EN[k]}"`).join("; "));
-const sameStill = [...SAME_ALLOWED.keys()].filter((k) => EN[k] === DE[k]);
+const sameStill = [...SAME_ALLOWED.keys()].filter((k) => k in EN && EN[k] === DE[k]);
 check(sameStill.length === SAME_ALLOWED.size, `each allowed same text is still the same, so the list stays short (${sameStill.length} of ${SAME_ALLOWED.size})`);
 // German uses the formal address in the interface (Vici's writing guideline).
 const informal = de.filter((k) => /\b(du|dich|dir|dein|deine|deinen|deinem|deiner)\b/i.test(DE[k]));
@@ -103,7 +102,10 @@ const FAMILIES = {
   "country.": { values: ["DE"], file: "js/view.js" },
   "p.assess.key.": { values: ["low", "medium", "high", "critical", "sm", "lg"], file: "js/view.js" },
   "p.assess.col.": { values: ["issue", "impact", "likelihood", "score", "band", "stake"], file: "js/view.js" },
-  "p.play.": { values: ["play", "pause", "replay"], file: "js/app.js" },
+  "ex.canvas.": { values: ["start", "complete", "challenge", "assess", "adapt", "summary", "live"], file: "js/app.js" },
+  "ex.panel.": { values: ["start", "complete", "challenge", "assess", "adapt", "summary", "live", "notrun"], file: "js/app.js" },
+  "src.panel.": { values: ["start", "complete", "challenge", "assess", "adapt", "summary", "live", "notrun"], file: "js/app.js" },
+  "bar.": { values: ["complete", "challenge", "assess", "adapt", "summary"], file: "js/story.js" },
   "next.": { values: ["complete", "challenge", "assess", "adapt", "summary"], file: "js/story.js" },
   "live.agent.": { values: ["completer", "scout", "redteam", "analyst", "strategist", "writer"], file: "js/live_view.js" },
   "live.name.": { values: ["completer", "scout", "redteam", "analyst", "strategist", "writer"], file: "js/live_view.js" },
