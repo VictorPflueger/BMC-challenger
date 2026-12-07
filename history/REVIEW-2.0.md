@@ -19,7 +19,11 @@ The review skills the project instructions name ran on 7 December 2026 against t
 | unslop | No gradients, glows, emoji, exclamation marks or looping motion; Vici's attention ring runs once | None needed |
 | Steve Jobs review | See the partner review below | |
 | verification before completion | Every gate re-run on the last commit before the merge; the counts in the pull request are measured, not copied | See `history/GATES.md` evidence |
-| code review | See the pull request: findings fixed in the branch before the merge | |
+| code review | The key figures drew the highlighter on a restart and on the switch to a live run | Fixed: `js/kpis.js` marks only a decision applied or taken back in the same run |
+| code review | The claim's fallback figure could take a sentence's final comma or full stop | Fixed: `js/app.js` takes a separator only between digits |
+| code review | Play's timing constants, an orphaned comment, a stale i18n allowance and a language stub with the wrong names were left | Fixed: removed or renamed; `tests/i18n.mjs` now also needs each allowed key to exist |
+| code review | fitCanvas's tight query (920 px) differs from the compact framework's (820 px) | Kept on purpose, with a comment in `js/app.js`: the two switch different things, and all 350 layout checks pass |
+| code review | With one issue the claim says "1 issues" and the mark covers "1 issue" | Answered: the wording is 1.0's and no scenario has one issue; a live run with one issue would show it. Left for a later fix of the plural titles |
 
 The design audit the instructions call genjutsu's is not installed under that name in this environment; its checks (hierarchy, rhythm, motion) are covered by the impeccable critique and the refactoring-ui pass above.
 

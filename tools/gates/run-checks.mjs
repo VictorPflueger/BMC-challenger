@@ -13,7 +13,7 @@ const vdir = viciDir();
 if (!vdir) fail("no ViciDesign checkout in VICI_DIR or next to the repository");
 const { storedKeyProblems } = await import(pathToFileURL(path.join(vdir, "scripts", "lib", "storage.mjs")).href);
 const { recordIdProblems } = await import(pathToFileURL(path.join(vdir, "scripts", "lib", "ids.mjs")).href);
-globalThis.bmcLang = globalThis.bmcLang || { get: () => "en", set: () => {} };
+globalThis.bmcLang = globalThis.bmcLang || { stored: () => null, store: () => {} };
 const { SCENARIOS } = await import(pathToFileURL(path.join(APP_ROOT, "data", "scenarios", "index.js")).href);
 const { localise, buildRun, recordedChoices } = await import(pathToFileURL(path.join(APP_ROOT, "js", "run.js")).href);
 const BLOCKS = new Set(["partners", "activities", "resources", "value", "relationships", "channels", "segments", "costs", "revenue"]);

@@ -78,8 +78,6 @@ export function stopWords(ctx) {
   return t(`err.${s.cause}`, { detail: s.detail || "" }, lang);
 }
 
-/** The AI notice, beside every action that sets agents to work. */
-
 /**
  * The decision bar of a live run, as a spec for fillTurn (js/view.js): while an agent works, who works,
  * for how long, with Abort; after a stop, why and what next; where the run waits for the person, Your turn

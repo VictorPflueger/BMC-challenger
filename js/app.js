@@ -43,6 +43,8 @@ export async function start() {
   // Where the canvas is tight (1280 × 720, 1366 × 768): Vici's compact framework view. Up to 960 px high
   // (1600 × 900 too) the Summary's first steps are no taller than the Writer's columns, so the canvas keeps
   // its room; the rest open from "+2 more".
+  // Not the same as fitCanvas's (max-height: 920px): that one lays costs and revenue beside their name
+  // and tightens the spacing so German fits 1280 x 720; this one turns Vici's compact framework on.
   const tight = matchMedia("(max-height: 820px) and (min-width: 961px)");
   const params = new URLSearchParams(location.search);
   const state = {
@@ -369,7 +371,7 @@ export async function start() {
   function drawClaim(w) {
     const at = w.mark ? w.title.indexOf(w.mark) : -1;
     // Where the words name no figure of their own, as a Writer's headline may, the first figure in them.
-    const found = at >= 0 ? { index: at, text: w.mark } : (() => { const m = /[€$]?\d[\d.,]*(?:\s?(?:%|m\b|bn\b|k\b|Mio\.|Mrd\.))?(?:\s?€)?(?:\s(?:of|von)\s\d+)?/.exec(w.title); return m ? { index: m.index, text: m[0].trim() } : null; })();
+    const found = at >= 0 ? { index: at, text: w.mark } : (() => { const m = /[€$]?\d(?:[.,]?\d)*(?:\s?(?:%|m\b|bn\b|k\b|Mio\.|Mrd\.))?(?:\s?€)?(?:\s(?:of|von)\s\d+)?/.exec(w.title); return m ? { index: m.index, text: m[0].trim() } : null; })();
     // A long claim, such as a Writer's headline, takes a smaller size where the screen is short (css/app.css).
     els.title.classList.toggle("is-long", w.title.length > 72);
     if (!found) { els.title.textContent = w.title; return; }

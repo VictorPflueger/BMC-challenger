@@ -6,6 +6,7 @@
 // come from js/story.js; this module only writes them into the figures index.html holds.
 
 import { tileWords } from "./story.js";
+import { STEP } from "./run.js";
 
 const TILES = { stake: "kpi-stake", pressure: "kpi-pressure", cost: "kpi-cost" };
 /** What each figure showed last, and in which language, so only a change the run made draws the mark. */
@@ -29,15 +30,19 @@ export function renderKpis(ctx) {
     } else was?.remove();
     // A decision, or its undo, draws the highlighter; a change of language or a new run does not. A figure
     // that hasn't changed keeps what it shows, its mark included.
+    // The run the figure belongs to: the mode and the company. Another company, or the switch to a live run,
+    // is a new run, not a decision.
+    const run = `${ctx.live ? "live" : "sim"}:${ctx.sc?.id ?? ""}`;
     if (!before || before.value !== w.value || before.lang !== ctx.lang) {
-      const moved = !!before && before.lang === ctx.lang && (w.state === "decided" || before.state === "decided");
+      // A decision applied, or taken back at Adapt or Summary ("Change choices"); a restart at Start is neither.
+      const moved = !!before && before.lang === ctx.lang && before.run === run && (w.state === "decided" || (before.state === "decided" && ctx.step >= STEP.adapt));
       if (window.Vici?.figure) window.Vici.figure(tile, w.value, { mark: moved });
       else {
         for (const n of [...value.childNodes]) if (n !== was) n.remove();
         value.append(w.value);
       }
     }
-    shown.set(id, { value: w.value, lang: ctx.lang, state: w.state });
+    shown.set(id, { value: w.value, lang: ctx.lang, state: w.state, run });
     tile.querySelector(".kpi-note").textContent = w.note;
   }
   return words;

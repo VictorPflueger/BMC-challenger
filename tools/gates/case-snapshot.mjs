@@ -8,7 +8,7 @@ import { ROOT } from "./lib.mjs";
 
 const root = path.resolve(process.argv[2] || ROOT);
 const load = (f) => import(pathToFileURL(path.join(root, f)).href);
-globalThis.bmcLang = globalThis.bmcLang || { get: () => "en", set: () => {} };
+globalThis.bmcLang = globalThis.bmcLang || { stored: () => null, store: () => {} };
 const { SCENARIOS } = await load("data/scenarios/index.js");
 const { localise, buildRun, recordedChoices } = await load("js/run.js");
 const { handoffFor } = await load("js/handoff.js");

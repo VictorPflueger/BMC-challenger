@@ -117,14 +117,10 @@ export const KNOWLEDGE_CUTOFF = "2026-06";
 // The sister prototypes' fixed rate for the cost meter: 1 US dollar = 0.894 euros (brief 5.5).
 export const FX_USD_EUR = 0.894;
 
-// The simulation (brief 7): the scenario that opens first, how long Play stays on a step (7 to 14
-// seconds by the reading time of its title and lead), and when a scenario asks to be checked for updates.
+// The simulation (brief 7): the scenario that opens first, and when a scenario asks to be checked for
+// updates. Nothing moves on by itself, so no step has a time.
 export const SIM = Object.freeze({
   defaultScenario: "s1",
-  playMinMs: 7000,
-  playMaxMs: 14000,
-  playBaseMs: 3000,
-  playPerWordMs: 230,
   staleDays: 90
 });
 
