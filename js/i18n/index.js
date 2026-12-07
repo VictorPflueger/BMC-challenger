@@ -1,6 +1,8 @@
 // Both languages. English opens on every first visit, whatever the browser's language; German is one
 // click away (brief 5.11). The choice: ?lang=de or ?lang=en in the address wins and becomes the stored
 // choice; otherwise the stored choice (localStorage "bmc.lang"); otherwise English. <html lang> follows.
+// Only js/lang.js touches the browser's storage (Vici 2.0's storage rule names one file): this module reads
+// and keeps the choice through the two functions it puts on window, bmcLang.
 // A change re-renders every view through onLang(), without a reload.
 //
 // Every visible string lives in en.js and de.js under the same keys. Values may hold placeholders in
@@ -9,7 +11,7 @@
 // or data-i18n-attr ("attribute:key; attribute:key"), and applyStatic() replaces them at runtime. The
 // two How it works guides are written out in index.html, one per language, as Vici's guide expects.
 
-import { APP, STORAGE } from "../config.js";
+import { APP } from "../config.js";
 import EN from "./en.js";
 import DE from "./de.js";
 
@@ -22,10 +24,10 @@ const listeners = new Set();
 const missing = new Set();
 
 function readStored() {
-  try { return localStorage.getItem(STORAGE.lang); } catch { return null; }
+  return globalThis.bmcLang?.stored?.() ?? null;
 }
 function store(value) {
-  try { localStorage.setItem(STORAGE.lang, value); } catch { /* storage blocked: the choice lasts this page only */ }
+  globalThis.bmcLang?.store?.(value);
 }
 
 /** The language at start-up: ?lang= wins and is stored, then the stored choice, then English. */

@@ -1,6 +1,6 @@
 # Business Model Canvas Challenger: technical notes
 
-Version 1.0.0, 24 November 2026. These notes hold the facts the code rests on, each with its source and the date it was read, and the decisions in use. The plan is [PLAN.md](PLAN.md); what was copied from the sister prototypes, and why, is in [REVIEW.md](REVIEW.md). Sections are cited from the code as "TECH_NOTES §n".
+Version 2.0.0, 7 December 2026: the rebuild on Vici 2.0 (§15). The facts below keep the dates they were read. These notes hold the facts the code rests on, each with its source and the date it was read, and the decisions in use. The plan is [PLAN.md](PLAN.md); what was copied from the sister prototypes, and why, is in [REVIEW.md](REVIEW.md). Sections are cited from the code as "TECH_NOTES §n".
 
 ## 1. Models and prices
 
@@ -86,7 +86,7 @@ English opens first, also for a browser set to German; `?lang=de` or `?lang=en` 
 | Id | Decision | Where it shows |
 |---|---|---|
 | D1 | Name "Business Model Canvas Challenger", subtitle "Find where a business model breaks, and rebuild it"; BMC never on screen | the header, the title and README |
-| D2 | Vici's layout icon in a lilac hexagon | the header, the loading screen and `favicon.svg` |
+| D2 | Vici's layout icon, the icon of the tool's card; from 2.0.0 bare in the band and on Vici's square merlot tile in `favicon.svg` | the band, the loading screen and `favicon.svg` |
 | D3 | English and German from version 1 | both dictionaries and both guides |
 | D9 | Build now with the Strategyzer credit; Victor writes to Strategyzer AG before client showings | the credit under the canvas and in the guides |
 | D12 | No uploads in version 1 | the page takes none |
@@ -110,7 +110,7 @@ Each of these makes the plan work at 1280 × 720 or keeps the set of four alike;
 - "Fictional company, illustrative figures" stands beside the credit under the canvas, where every screen shows it, rather than beside the title.
 - The fact audit is the Prototype Ideator's, unchanged: fractions in words are refused too, so the set of four judges a figure alike.
 - The German step names are Start, Ergänzen, Hinterfragen, Bewerten, Anpassen and Fazit, and the responses Mindern, In einen Vorteil wenden and Akzeptieren: shorter words keep the stepper and Adapt's switches on one line.
-- Play's own moves take the focus to the step's title too, as Vici's rule says of every step change; the live region speaks only when the decision is applied and the title changes in place.
+- Every move to a step takes the focus to the step's claim, as Vici's rule says of every step change; the live region speaks only when the decision is applied and the title changes in place.
 - The tool's own theme script, copied from the sisters in 0.1.0, is gone: Vici's `vici/dist/vici-theme.js`, which the PESTEL Challenger merged into ViciDesign, does the same under a strict policy.
 - `applyChanges` numbers an added item past every id its block ever held, so it never reuses the number of an AI item the person removed.
 
@@ -215,7 +215,13 @@ A run ends in its report. At Summary the bar says "Your turn" and holds one prim
 - An issue the Analyst could not price carries null euros, as the schema allows; the SWOT Challenger writes 0 there. An accepted issue gets an accept response once the person decided, with effort "S" and an empty first step and owner, as the PESTEL Challenger writes it. Victor has both notes: the set should settle on one form.
 - 0.3.0's end bar, "Try another company", now stands beside the report's action as a secondary button. In German it reads "Unternehmen wechseln", which keeps the bar on one line at 1280 × 720.
 
-## 15. The release, 1.0.0
+## 15. The releases
+
+### 2.0.0: the rebuild on Vici 2.0
+
+On 7 December 2026 Victor asked for every prototype to be rebuilt on Vici 2.0 with its case unchanged. `vici/` is Vici's `vici/dist/` and `vici/assets/` folders at commit bc5a0e6, copied whole. Each step is now an exhibit screen (DESIGN.md): the band with the stepper, the claim with its figure under the highlighter, the key figures top right, two numbered exhibits with their source lines, the decision bar and the byline at the end. Play, its timer, its Space key and its stops went: nothing moves on by itself, which `tests/idle.mjs` proves by leaving every step for 30 seconds, and `tests/steps.mjs` replaces the former Play test. Vici 2.0's square corners replace the hexagons, so `tests/shape.mjs` replaces the hexagon test; the info colour and the sparkle replace lilac for the AI. Only `js/lang.js` touches storage, as Vici's page check asks; `js/i18n/index.js` reads the language through it. The figures, the scenarios, the live client, the schema and the report are unchanged; the report's items set a little tighter so the largest adapted canvas still fits its sheet in Source Sans 3. `history/GATES.md` holds the gates of the rebuild.
+
+### 1.0.0
 
 1.0.0 adds no feature. It measures AC-14 and finishes AC-15, and it fixes what the measuring found.
 

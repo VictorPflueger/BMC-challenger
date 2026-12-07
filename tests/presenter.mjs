@@ -43,7 +43,7 @@ try {
     const tiles = () => page.evaluate(() => Object.fromEntries(["kpi-stake", "kpi-pressure", "kpi-cost"].map((id) => {
       const el = document.getElementById(id);
       const was = el.querySelector(".vc-stat__was");
-      return [id, { value: el.querySelector(".kpi-main").textContent, was: was && !was.hidden ? was.textContent : "", struck: !!was && was.tagName === "S" && !was.hidden, note: el.querySelector(".kpi-note").textContent }];
+      return [id, { value: [...el.querySelector(".vc-stat__value").childNodes].filter((n) => !n.classList?.contains("vc-stat__was")).map((n) => n.textContent).join(""), was: was && !was.hidden ? was.textContent : "", struck: !!was && was.tagName === "S" && !was.hidden, note: el.querySelector(".kpi-note").textContent }];
     })));
 
     // ---- before anything runs ------------------------------------------------------------------------
@@ -58,14 +58,12 @@ try {
     // ---- a run with other choices than the recording ------------------------------------------------------
     await page.click("#btn-cta");
     await stepIs("complete");
-    if (await page.evaluate(() => window.BMC.playing)) await page.click("#play");
     const toggle = page.locator("#canvas .item-toggle:visible").first();
     const removedId = await toggle.evaluate((b) => b.closest("[data-item]").dataset.item);
     await toggle.click();
     await page.click("#btn-cta");
     await stepIs("challenge");
-    if (await page.evaluate(() => window.BMC.playing)) await page.click("#play");
-    for (const name of ["assess", "adapt"]) { await page.click("#btn-next"); await stepIs(name); }
+    for (const name of ["assess", "adapt"]) { await page.click("#btn-cta"); await stepIs(name); }
     // The first issue accepted, the second given the option the recording did not take.
     const decisions = new Map();
     const choose = async (issue, key) => {
@@ -79,7 +77,7 @@ try {
     await choose("I2", r2.options.length > 1 ? 1 - recommended(sc, "I2") : "accept");
     await page.click("#btn-cta");
     await page.waitForFunction(() => window.BMC.state.applied, null, { timeout: 5000 });
-    await page.click("#btn-next");
+    await page.click("#btn-cta");
     await stepIs("summary");
 
     const run = buildRun(sc, { removed: new Set([removedId]), decisions });
@@ -147,7 +145,6 @@ try {
         await page.goto(`${server.base}?scenario=${src.id}&lang=${lang}&guide=0&step=${step}`);
         await page.waitForSelector('html[data-boot="ready"]', { timeout: 20000 });
         await page.waitForSelector("#boot", { state: "detached", timeout: 5000 }).catch(() => {});
-        if (await page.evaluate(() => window.BMC.playing)) await page.click("#play");
         const switches = step === 2 ? ".issue-pick" : step === 3 ? ".issue-tab" : null;
         const count = switches ? await page.locator(switches).count() : 0;
         for (let i = 0; i <= count; i += 1) {

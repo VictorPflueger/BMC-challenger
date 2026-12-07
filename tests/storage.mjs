@@ -44,7 +44,8 @@ const GUIDE = /^vc-guide:\/[^#\s]*#guide-(en|de)$/;
 const ALLOWED = {
   "vici/dist/vici-theme.js": { local: [THEME] },
   "js/lang.js": { local: [LANG], session: ["vc-guide:"] },
-  "js/i18n/index.js": { local: ["STORAGE.lang"] },
+  // js/i18n/index.js reads and stores the language only through js/lang.js (window.bmcLang), so that
+  // js/lang.js stays the one script of this tool that touches storage (Vici 2.0's check-page rule).
   "vici/dist/vici.js": { local: ["key"], session: ["key"] }
 };
 
@@ -241,14 +242,13 @@ async function inBrowser() {
     const at = (name) => page.waitForSelector(`body[data-step="${name}"]`, { timeout: 15000 });
     await page.click("#btn-cta");
     await at("complete");
-    if (await page.evaluate(() => window.BMC.playing)) await page.click("#play");
     const toggle = page.locator("#canvas .item-toggle:visible").first();
     await toggle.waitFor({ timeout: 15000 });
     const removedText = await toggle.getAttribute("aria-label");
     await toggle.click();
     await page.click("#btn-cta");
     await at("challenge");
-    for (const name of ["assess", "adapt"]) { await page.click("#btn-next"); await at(name); }
+    for (const name of ["assess", "adapt"]) { await page.click("#btn-cta"); await at(name); }
     // A person clicks the card of another option; the card is the radio's label.
     const cards = page.locator(".options__cards label.option");
     const checked = await cards.evaluateAll((all) => all.map((c) => c.querySelector("input").checked));
@@ -259,7 +259,7 @@ async function inBrowser() {
       choseOther = await cards.nth(pick).locator("input").isChecked();
     }
     await page.click("#btn-cta");
-    await page.click("#btn-next");
+    await page.click("#btn-cta");
     await at("summary");
     const played = await state();
     const playedProblems = judge(played);

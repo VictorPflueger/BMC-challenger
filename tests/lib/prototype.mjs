@@ -16,22 +16,23 @@ export const NAME = "Business Model Canvas Challenger";
  */
 export const COLOUR_PAIRS = [
   // The header and the strip.
-  ["The tool's name beside its cell", "text", "surface", "text"],
+  ["The tool's name in the band", "on-band", "band", "text"],
+  ["The band's quiet words: the stepper's other steps", "on-band-muted", "band", "text"],
   ["The strip's sentence", "text-muted", "surface", "text"],
   ["A key figure's label and its note", "text-muted", "surface", "text"],
   ["A key figure before a run: its value, the ellipsis", "text-subtle", "surface", "text"],
-  ["The language switch: the chosen language", "on-accent-soft", "accent-soft", "text"],
-  ["The language switch: the chosen language's rim", "accent", "surface", "mark"],
+  ["The claim's marked figure on the highlight", "text", "highlight", "text"],
+  ["An exhibit's source line", "text-muted", "surface", "text"],
   ["SIMULATION (a plain tag)", "neutral-text", "neutral-bg", "text"],
-  // The talk bar.
+  // The decision bar.
   ["The current step's number", "on-accent", "accent", "text"],
-  ["You are interacting with an AI system", "feature-text", "feature-bg", "text"],
-  ["The AI notice's sparkle", "feature-solid", "feature-bg", "mark"],
-  // The canvas on the honeycomb.
-  ["The canvas's title on the honeycomb", "text", "bg-sunken", "text"],
+  ["You are interacting with an AI system", "info-text", "info-bg", "text"],
+  ["The AI notice's sparkle", "info-solid", "info-bg", "mark"],
+  // The canvas exhibit.
+  ["The canvas's exhibit title", "text", "surface", "text"],
   ["A block's name", "text", "surface", "text"],
   ["A block's question", "text-muted", "surface", "text"],
-  ["The Strategyzer credit under the canvas, on the honeycomb", "text-muted", "bg-sunken", "text"],
+  ["The Strategyzer credit, the canvas's source line", "text-muted", "surface", "text"],
   // The panel and the loading screen.
   ["The panel's title", "text", "surface", "text"],
   ["The panel's text", "text-muted", "surface", "text"],
@@ -68,22 +69,21 @@ export async function hexagonTour(page, visit) {
 
 /**
  * The page icon (tests/page-icon.mjs): the icon and kind of this prototype's card on Victor's website
- * (VictorPflueger/VIP, data/prototypes.js), the colour of that kind's cell (Vici's lilac for a
- * prototype), and favicon.svg exactly: the card's cell drawn for small sizes. The card is added to the
- * website with 1.0.0.
+ * (VictorPflueger/VIP, data/prototypes.js), the tile it sits on (Vici 2.0's square merlot app tile;
+ * the 1.x hexagon cells are gone), and favicon.svg exactly: that tile drawn for small sizes.
  */
 export const PAGE_ICON = {
   icon: "layout",
   kind: "prototype",
-  tone: "lilac",
-  favicon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 103.92">
-  <!-- Business Model Canvas Challenger's page icon: Vici's layout icon in a lilac hexagon cell, as its card
-       on Victor Pflüger's website will show it (icon and kind: VictorPflueger/VIP, data/prototypes.js).
-       Vici's lilac 100 (#f2e9fd) and lilac 900 (#372544); the icon is drawn larger and a little bolder
-       than on the card, centred on the cell, so that it still reads at 16 px. -->
-  <polygon points="120,51.96 90,103.92 30,103.92 0,51.96 30,0 90,0" fill="#f2e9fd"/>
-  <g transform="translate(9 0.96) scale(4.25)" fill="none" stroke="#372544" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M4 4.5 H20 V8 H4 Z M4 10.5 H9 V19.5 H4 Z M11.5 10.5 H20 V19.5 H11.5 Z"/>
+  tone: "merlot",
+  favicon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Business Model Canvas Challenger's page icon: Vici 2.0's layout icon, the icon of its card on Victor
+       Pflüger's website (icon and kind: VictorPflueger/VIP, data/prototypes.js), on the square merlot tile
+       of Vici's app icon. Merlot 950 (#250010) and the band's text (#faf5f5); the icon is drawn a little
+       bolder than in the set, centred on the tile, so that it still reads at 16 px. -->
+  <path d="M0 0H120V120H0Z" fill="#250010"/>
+  <g transform="translate(6 6) scale(4.5)" fill="none" stroke="#faf5f5" stroke-width="2.2" stroke-linecap="butt" stroke-linejoin="miter">
+    <path d="M3 3 H21 V21 H3 Z M3 8.5 H21 M9.5 8.5 V21"/>
   </g>
 </svg>
 `

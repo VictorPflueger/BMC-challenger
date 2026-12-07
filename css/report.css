@@ -29,9 +29,9 @@
 .report-facts--aligned { grid-template-columns: 9.5em minmax(0, 1fr); }
 .report:lang(de) .report-facts--aligned { grid-template-columns: 12em minmax(0, 1fr); }
 .report-basis { display: block; color: var(--vc-text-muted); }
-.report-figure-ai { color: var(--vc-feature-text); font-weight: var(--vc-weight-semibold); }
-/* An issue's number in a flat-top hexagon, as the risk matrix marks it. */
-.report-no { display: inline-grid; place-items: center; width: 1.85em; aspect-ratio: var(--vc-hex-ratio); clip-path: var(--vc-hex); background: var(--vc-text); color: var(--vc-surface); font-size: var(--vc-font-size-2xs); font-weight: var(--vc-weight-semibold); vertical-align: 0.05em; }
+.report-figure-ai { color: var(--vc-info-text); font-weight: var(--vc-weight-semibold); }
+/* An issue's number in a square, as the risk matrix marks it. */
+.report-no { display: inline-grid; place-items: center; width: 1.85em; aspect-ratio: 1; background: var(--vc-text); color: var(--vc-surface); font-size: var(--vc-font-size-xs); font-weight: var(--vc-weight-semibold); vertical-align: 0.05em; }
 
 /* ---------- Page two: the management summary ---------- */
 .report-headline { font-family: var(--vc-font-display); font-size: var(--vc-font-size-xl); font-weight: var(--vc-weight-semibold); line-height: 1.25; max-width: 60ch; text-wrap: balance; }
@@ -78,8 +78,9 @@
 /* On paper an item is one paragraph: the mark at its start, the text, then its state words in the line, so a
    canvas with many items still fits one sheet with its legend and credit. A long German compound breaks with
    a hyphen where the browser knows the language, not at any letter. */
-.report-block .vc-item__summary { display: block; min-height: 0; padding: 3px 5px; }
-.report-block .vc-item__mark { float: left; margin-inline-end: 4px; }
+.report-block .vc-item__summary { position: relative; display: block; min-height: 0; padding: 3px 5px 3px calc(5px + 0.9rem + 4px); }
+/* The mark hangs in the indent, so every line of the text, an old text struck through above the new included, starts at the same edge. */
+.report-block .vc-item__mark { position: absolute; inset-block-start: 3px; inset-inline-start: 5px; }
 .report-block .vc-item__text { display: inline; padding: 0; hyphens: auto; }
 .report-block .vc-item__states { display: inline; margin-inline-start: 4px; padding: 0; }
 .report-block .vc-item__states > .vc-tag { margin-inline-end: 2px; vertical-align: 1px; }
@@ -122,7 +123,7 @@
 /* ---------- Method, sources and the byline ---------- */
 .report-sources > li + li { margin-top: var(--vc-space-2); }
 /* An address is code, not prose: printed for paper, plain, without Vici's chip around inline code. */
-.report-url { display: inline; padding: 0; border: 0; background: none; line-height: inherit; color: var(--vc-text-muted); font-family: var(--vc-font-mono); font-size: var(--vc-font-size-2xs); overflow-wrap: anywhere; }
+.report-url { display: inline; padding: 0; border: 0; background: none; line-height: inherit; color: var(--vc-text-muted); font-family: var(--vc-font-mono); font-size: var(--vc-font-size-xs); overflow-wrap: anywhere; }
 .report-public { font-weight: var(--vc-weight-semibold); }
 .report-byline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vc-space-2) var(--vc-space-3); margin-top: var(--vc-space-5); }
 .report-byline .vc-byline__person { display: inline-flex; align-items: center; gap: var(--vc-space-2); color: var(--vc-text); font-weight: var(--vc-weight-semibold); text-decoration: none; }
@@ -144,10 +145,15 @@
   .report-page--sum .report-list > li + li { margin-top: 0.5mm; }
   .report-canvas.vc-framework { gap: 1.2mm; }
   .report-block.vc-framework__area { gap: 1mm; padding: 1.2mm 1.5mm; }
-  .report-block .vc-framework__items { gap: 0.8mm; }
-  .report-block .vc-item__summary { padding: 0.5mm 1mm; }
-  .report .report-block .vc-framework__title { font-size: 8.2pt; }
-  .report-block .vc-item { font-size: 7.2pt; line-height: 1.25; }
+  .report-block .vc-framework__items { gap: 0.5mm; }
+  .report-block .vc-item__summary { padding: 0.35mm 1mm 0.35mm calc(1mm + 0.9rem + 3px); }
+  .report-block .vc-item__mark { inset-block-start: 0.35mm; inset-inline-start: 1mm; }
+  .report .report-block .vc-framework__title { font-size: 8pt; }
+  /* Source Sans 3 sets a line taller than 1.x's Inter: the items and the legend set a little tighter so
+     the largest adapted canvas still fits its sheet with the credit. */
+  .report-block .vc-item { font-size: 6.8pt; line-height: 1.15; }
+  .report-legend.vc-framework__legend { margin-bottom: 1.2mm; font-size: 7pt; line-height: 1.25; gap: 0.6mm 3mm; }
+  .report-page .report-lead { margin-block-end: 1.5mm; }
   /* Vici's tag ends are sized for the screen (1.25rem); on paper a narrow block holds "Adapted · 2 · low". */
   .report-block .vc-tag--sm { --_h: 3.4mm; padding-inline: calc(var(--_h) * 0.28868 + 0.5mm); font-size: 6.3pt; }
   .report-risk__picture { grid-template-columns: 105mm auto; }

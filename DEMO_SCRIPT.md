@@ -1,24 +1,24 @@
 # Demo script: five minutes
 
 Tidewell Lines, the default scenario: a fictional container line from Bremen. Every figure below is the
-engine's, as in the guide's talk track.
+engine's, as in the guide's talk track. Version 2.0.0.
 
 ## Before you start
 
 - Open the live site in a fresh tab, full screen, at 1920 × 1080 or 1280 × 720. *How it works* opens by
   itself; `?guide=present` opens it on the talk track.
-- Close the guide with **Start**, then press **Start the agents**. The run plays and stops where you
-  act. Space pauses; the arrow keys or a clicker move a step.
-- No key needed; the simulation works offline.
+- Close the guide with **Start**, then press **Start the agents**. Nothing moves by itself; the
+  arrow keys or a clicker move a step.
+- No key needed: it works offline.
 
 ## The five minutes
 
 | Time | Step | Say | Do and watch |
 | --- | --- | --- | --- |
-| 1 min | Point at the key figures | "Tidewell Lines has €32.9m a year at stake and 6 of 9 blocks under pressure. A live run like this would cost ≈ €0.05." | Point at the three tiles; four empty blocks ask their question. |
-| 1 min | Start and Complete: the AI's additions | "The team filled five blocks. The agents added 10 items in lilac, and each says what it rests on." | Click **Start the agents**. Open a lilac item: its basis and confidence. Its × takes it out, **Keep** brings it back. |
+| 1 min | Point at the key figures | "Tidewell Lines has €32.9m a year at stake and 6 of 9 blocks under pressure. A live run like this would cost ≈ €0.05." | Point at the three key figures; four empty blocks ask their question. |
+| 1 min | Start and Complete: the AI's additions | "The team filled five blocks. The agents added 10 items with the sparkle, and each says what it rests on." | Click **Start the agents**. Open an item with the sparkle: its basis and confidence. Its × takes it out, **Keep** brings it back. |
 | 1 min | Challenge: the first issue | "Emission allowances raise the cost of every European call, and the source is the Commission's own page." | Press **Challenge this canvas**: six issues, 6 of 9 blocks under pressure. Show the first issue's source; at Assess it risks €12.6m a year. |
-| 1 min | Adapt: choose and apply | "Pass the cost on, plan both routes, sell an emissions statement: €7.8m is left a year, and 2 of 9 blocks stay under pressure." | Switch one issue to **Accept**: the bar's figure rises. Switch back, then **Apply to the canvas**: the tiles strike €32.9m and 6 of 9 through. |
+| 1 min | Adapt: choose and apply | "Pass the cost on, plan both routes, sell an emissions statement: €7.8m is left a year, and 2 of 9 blocks stay under pressure." | Switch one issue to **Accept**: the bar's figure rises. Switch back, then **Apply to the canvas**: the key figures strike €32.9m and 6 of 9 through. |
 | 1 min | Summary: the report, then your company | "Download the report: every page carries its footer, and every canvas the Strategyzer credit. Agents wrote the words, code computed every figure. Run it live does the same for your company, on your own Claude key." | **Download the report**, then **Save as PDF** with Save as PDF as the printer. Point at **Run it live** and its AI notice. |
 
 ## If something goes wrong

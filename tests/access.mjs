@@ -2,7 +2,7 @@
 // (907b1c7), which took its keyboard pass and its motion checks from the Data Quality Agent 2.2.0, for this
 // tool's steps and dialogs:
 //   keyboard   with the keyboard alone a scenario runs from the guide that opens by itself to the Summary:
-//              Escape closes the guide, Space pauses Play, Tab and Enter press each step's action, Enter
+//              Escape closes the guide, Tab and Enter press each step's action, Enter
 //              removes an AI item at Complete, the arrow keys change a choice at Adapt, Enter applies it,
 //              and the report dialog saves the PDF and the HTML and handoff files; a live run goes the
 //              same way against the stand-in, from Run it live through the form (the sample canvas taken
@@ -15,7 +15,7 @@
 //              comparison of its box, so a ring drawn by an outline, a shadow or a pseudo-element counts
 //              alike), and a text field also changes its border, outline or shadow;
 //   motion     with reduced motion asked for, no animation or transition runs for a millisecond or more
-//              while the guide opens and closes, on any step, while Play runs, as the key figures change
+//              while the guide opens and closes, on any step, as the key figures change
 //              after Apply, in a block's dialog, the live-run dialog, the agents' wait or the report dialog
 //              (Vici shortens them to 0.01 ms and keeps only a spinner's slow sweep, the one cue that work
 //              is happening);
@@ -210,15 +210,15 @@ try {
     await ready(page);
     // Focus: a button whose focus ring is taken away, through the CSS object model the page's policy allows.
     await page.evaluate(() => {
-      const b = document.getElementById("play");
+      const b = document.getElementById("live");
       b.style.setProperty("outline", "none", "important");
       b.style.setProperty("box-shadow", "none", "important");
     });
-    const toPlay = await tabTo(page, "#play");
-    const planted = toPlay ? await focusShows(page, await focused(page)) : { shows: true };
+    const toLive = await tabTo(page, "#live");
+    const planted = toLive ? await focusShows(page, await focused(page)) : { shows: true };
     const toCta = await tabTo(page, "#btn-cta");
     const clean = toCta ? await focusShows(page, await focused(page)) : { shows: false };
-    check(toPlay && toCta && !planted.shows && clean.shows, `control: a control without its focus ring is caught (${planted.why || "missed"}), one with it passes`);
+    check(toLive && toCta && !planted.shows && clean.shows, `control: a control without its focus ring is caught (${planted.why || "missed"}), one with it passes`);
     // Names: a button without a name, a second id, a reference to nothing and a picture without alt text.
     await page.evaluate(() => {
       const extra = document.createElement("div");
@@ -278,13 +278,6 @@ try {
       for (let s = 0; s < STEPS.length; s += 1) {
         const step = await stepOf(page);
         if (step !== STEPS[s]) throw new Error(`expected ${STEPS[s]}, the page shows ${step}`);
-        // Play runs after Start; Space on the step's title pauses it, so the Tab round sees one step.
-        if (await page.evaluate(() => window.BMC.playing)) {
-          await page.evaluate(() => document.getElementById("step-title").focus());
-          await page.keyboard.press("Space");
-          if (await page.evaluate(() => window.BMC.playing)) throw new Error(`Space did not pause Play at ${step}`);
-          way.push(`${step}: Space paused Play`);
-        }
         await survey(page, step, problems, counts);
         if (step === "summary") break;
         if (step === "complete") {
@@ -320,7 +313,7 @@ try {
     const atSummary = (await stepOf(page)) === "summary";
     const state = await page.evaluate(() => ({ applied: window.BMC.state.applied, decisions: window.BMC.state.decisions, removed: window.BMC.state.removed }));
     check(atSummary && state.applied && state.removed.length === 1 && Object.keys(state.decisions).length > 0,
-      `keyboard: a scenario runs from its guide to the Summary with Escape, Space, Tab, Enter and an arrow key, an AI item removed and a choice changed (${way.join(" → ")})`, JSON.stringify(state));
+      `keyboard: a scenario runs from its guide to the Summary with Escape, Tab, Enter and an arrow key, an AI item removed and a choice changed (${way.join(" → ")})`, JSON.stringify(state));
     // The report: Enter on Download the report opens the dialog on Save as PDF; Enter prints, then the files.
     await page.evaluate(() => { window.__printed = null; window.print = () => { dispatchEvent(new Event("beforeprint")); window.__printed = !!document.querySelector("body > [data-vc-print] .vc-report"); dispatchEvent(new Event("afterprint")); }; });
     const toReport = await tabTo(page, "#btn-cta");
@@ -487,9 +480,8 @@ try {
       await motionAfter(page, "the guide opening", seen);
       await page.keyboard.press("Escape");
       await motionAfter(page, "the guide closing", seen);
-      await page.click("#btn-cta"); // Start: Play runs
-      await motionAfter(page, "Play at Complete", seen);
-      await page.click("#play"); // pause
+      await page.click("#btn-cta"); // Start
+      await motionAfter(page, "Complete", seen);
       for (let s = 1; s < STEPS.length - 1; s += 1) {
         const step = await stepOf(page);
         if (step === "adapt") {
@@ -498,7 +490,7 @@ try {
           await page.click("#btn-cta");
           await motionAfter(page, "the tiles after Apply", seen);
         }
-        await page.click(step === "adapt" ? "#btn-next" : "#btn-cta");
+        await page.click("#btn-cta");
         await motionAfter(page, `after ${step}`, seen);
       }
       await page.click("#blk-value");
@@ -534,7 +526,7 @@ try {
       await motionAfter(page, "the review drawn", seen);
       await ctx.close();
     }
-    check(!seen.size, "motion: with reduced motion nothing moves: the guide, Play, every step, a choice and the tiles after Apply, a block's dialog, the report dialog, the live form and dialog, the agents' wait", [...seen].slice(0, 6).join("; "));
+    check(!seen.size, "motion: with reduced motion nothing moves: the guide, every step, a choice and the tiles after Apply, a block's dialog, the report dialog, the live form and dialog, the agents' wait", [...seen].slice(0, 6).join("; "));
   }
 } finally {
   await browser.close();

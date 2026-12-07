@@ -1,5 +1,6 @@
 /* Picks the page's language before vici.js starts: ?lang=de or ?lang=en in the address, else the
- * visitor's last choice (stored under "bmc.lang", as js/i18n/index.js reads it), else English. A German
+ * visitor's last choice (stored under "bmc.lang", which only this script reads and writes, for
+ * js/i18n/index.js too, through window.bmcLang), else English. A German
  * browser's first visit opens in English too. The page carries one How it works guide per language: this
  * script leaves data-vc-guide-auto only on the guide in the page's language, so that is the one vici.js
  * opens by itself, and shows only that guide's header button. A plain script at the end of the body,
@@ -8,6 +9,11 @@
 (function () {
   "use strict";
   var lang = "en";
+  // The one place that keeps the language choice: js/i18n/index.js reads and stores it through these two.
+  window.bmcLang = Object.freeze({
+    stored: function () { try { return window.localStorage.getItem("bmc.lang"); } catch (e) { return null; } },
+    store: function (value) { try { window.localStorage.setItem("bmc.lang", value); } catch (e) { /* storage blocked: the choice lasts this page only */ } }
+  });
   try {
     var asked = new URLSearchParams(window.location.search).get("lang");
     if (asked === "de" || asked === "en") lang = asked;

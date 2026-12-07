@@ -55,12 +55,12 @@ function measure() {
   // ends outside the block, panel or bar that holds it. Items' texts on the canvas are the brief's one
   // exception; the block dialog shows them in full.
   const TEXT = [
-    ".brand-name", ".mode-tag", ".guide-open", ".lang-option", ".vc-stat__label", ".kpi-main", ".kpi-part", ".kpi-note", ".vc-stat__was",
-    ".intro-text", ".vc-byline", ".play", ".vc-step__label", ".live", ".ai-notice", ".stage-title", ".stage-lead",
+    ".brand-name", ".mode-tag", ".guide-open", ".lang-option", ".vc-stat__label", ".kpi-value", ".kpi-note", ".vc-stat__was",
+    ".foot-text", ".vc-byline", ".vc-step__label", ".live", ".ai-notice", ".stage-title", ".stage-lead", ".vc-exhibit__no", ".vc-exhibit figcaption", ".vc-exhibit__source",
     ".block-name", ".vc-framework__state", ".block-more", ".block-question", ".credit", ".fictional",
     ".panel-title", ".panel-note", ".company-name", ".company-meta", ".issue-pick__title", ".band-tag", ".issue-detail__title",
     ".issue-tab", ".option__kind", ".option__meta", ".option__title", ".option__changes", ".option__effect", ".options__legend",
-    ".summary__col h3", ".vc-callout__title", ".turn-text", ".foot-note", ".cta",
+    ".summary__col h3", ".vc-turn__title", ".turn-text", ".foot-note", ".cta",
     ".live-public", ".vc-label", ".vc-help", ".live-agent", ".panel-note"
   ].join(", ");
   const cut = [];
@@ -80,13 +80,14 @@ function measure() {
     }
   }
   const header = q(".app-header");
-  const tiles = all(".app-header .kpi").map(box);
-  // The controls themselves, not their container: a grid column can shrink under buttons that overflow it.
-  const controls = all(".brand, .header-actions > *").filter(shows).map(box);
-  // Play stands aside in a live run: only what shows is lined up.
-  const talkItems = [q("#play"), q("#btn-back"), ...all("#steps .vc-step"), q("#btn-next"), q("#live"), q(".talk .ai-notice")].filter((el) => el && shows(el)).map(box);
+  // The key figures at the top right of the screen's head, beside the claim (Vici 2.0's exhibit screen).
+  const tiles = all(".vc-screen__head .kpi").filter(shows).map(box);
+  const controls = [q("#step-title"), q("#step-lead")].filter((el) => el && shows(el)).map(box);
+  // The band: the name, the mode, the six steps and the header's actions on one line.
+  const talkItems = [q(".vc-header__brand"), q(".mode-tag"), ...all("#steps .vc-step"), ...all(".vc-header__actions > *")].filter((el) => el && shows(el)).map(box);
   const labels = all("#steps .vc-step__label").map(box);
-  const labelClearance = Math.min(Math.min(...labels.map((l) => l.left)) - box(q("#btn-back") || q("#play")).right, box(q("#btn-next") || q("#live")).left - Math.max(...labels.map((l) => l.right)));
+  const stepper = box(q("#steps"));
+  const labelClearance = Math.min(Math.min(...labels.map((l) => l.left)) - box(q(".mode-tag") || q(".vc-header__brand")).right, box(q(".vc-header__actions")).left - Math.max(...labels.map((l) => l.right)), stepper.left - box(q(".mode-tag") || q(".vc-header__brand")).right + 8);
   // Targets (AC-14; the rule in TECH_NOTES §9, Victor's "Vici decides"): every control a person can press or
   // focus, at its size. 40 px each way by default. 32 px, Vici's small control size, on the canvas and in
   // the panel under it, which share one dense screen, and 44 px there with a touch screen (Vici's
@@ -169,7 +170,7 @@ function measure() {
     panelScroll: panel.scrollHeight - panel.clientHeight,
     bar: bar && shows(bar) ? box(bar) : null,
     cta: cta && shows(cta) ? box(cta) : null,
-    byline: box(q(".vc-byline")),
+    byline: box(q(".vc-screen__foot .vc-byline")),
     cut
   };
 }
@@ -377,7 +378,7 @@ try {
       const vh = m.viewport.height;
       if (!(m.scrollX <= 0 && m.scrollY <= 0 && m.workspaceScroll <= 1)) problems.fit.push(`${at} (x ${m.scrollX}, y ${m.scrollY}, workspace ${m.workspaceScroll})`);
       if (m.current !== step) problems.stepper.push(`${at} (the stepper marks ${m.current + 1})`);
-      if (!(m.header.height <= (height <= 720 ? 112 : 120) && !m.tilesOverlapActions && !m.tilesOverlapEachOther)) problems.header.push(`${at} (${Math.round(m.header.height)} px)`);
+      if (!(m.header.height <= 72 && !m.tilesOverlapActions && !m.tilesOverlapEachOther)) problems.header.push(`${at} (${Math.round(m.header.height)} px)`);
       if (!(Math.max(...m.talkTops) - Math.min(...m.talkTops) <= 4 && m.talkRight <= m.viewport.width)) problems.talk.push(`${at} (centres ${m.talkTops.join(", ")})`);
       if (!(m.labelClearance >= 8)) problems.clearance.push(`${at} (${Math.round(m.labelClearance)} px)`);
       if (m.targets.length) problems.targets.push(`${at}: ${m.targets.slice(0, 4).join(", ")}`);
@@ -386,8 +387,8 @@ try {
       if (m.blocks.length !== 9 || tiny.length) problems.blocks.push(`${at}: ${tiny.map((b) => `${b.id} ${Math.round(b.width)}×${Math.round(b.height)}`).join(", ")}`);
       const heads = m.blocks.filter((b) => b.headCut);
       if (heads.length) problems.heads.push(`${at}: ${heads.map((b) => b.id).join(", ")}`);
-      if (!(m.credit.bottom <= vh && m.credit.top >= m.canvas.bottom - 1 && m.fictional && m.fictional.top >= m.canvas.bottom - 1 && m.byline.bottom <= m.canvas.top)) problems.credit.push(at);
-      if (!(m.bar && m.cta && m.bar.bottom <= vh + 0.5 && m.cta.bottom <= vh + 0.5 && m.bar.top >= m.panel.bottom - 1)) problems.bar.push(`${at} (bar ${m.bar ? `${Math.round(m.bar.top)}–${Math.round(m.bar.bottom)}` : "missing"}, window ${vh})`);
+      if (!(m.credit.bottom <= vh && m.credit.top >= m.canvas.bottom - 1 && m.fictional && m.fictional.top >= m.canvas.bottom - 1 && m.bar && m.byline.top >= m.bar.bottom - 1 && m.byline.bottom <= vh + 0.5)) problems.credit.push(at);
+      if (!(m.bar && m.cta && m.bar.bottom <= vh + 0.5 && m.cta.bottom <= vh + 0.5 && m.bar.top >= m.panel.bottom - 1)) problems.bar.push(`${at} (bar ${m.bar ? `${Math.round(m.bar.top)}–${Math.round(m.bar.bottom)}` : "missing"}, action ${m.cta ? Math.round(m.cta.bottom) : "missing"}, panel ends ${Math.round(m.panel.bottom)}, window ${vh})`);
       if (m.cut.length) problems.cut.push(`${at}: ${m.cut.slice(0, 4).join("; ")}`);
       const empty = emptied(m);
       if (empty.length) problems.items.push(`${at}: ${empty.join(", ")}`);
@@ -411,13 +412,13 @@ try {
     const n = scenarios.length * STEPS.length;
     check(!problems.fit.length, `${size}: all ${n} steps fit the window, no scrolling sideways or down`, problems.fit.slice(0, 4).join("; "));
     check(!problems.stepper.length, `${size}: the stepper marks the step shown`, problems.stepper.slice(0, 4).join("; "));
-    check(!problems.header.length, `${size}: the header holds name, controls and three figures in one band on every step`, problems.header.slice(0, 4).join("; "));
-    check(!problems.talk.length, `${size}: Play, Back, the six steps, Next, Run it live and the AI notice stand on one line`, problems.talk.slice(0, 4).join("; "));
-    check(!problems.clearance.length, `${size}: the step labels keep clear of Back and Next`, problems.clearance.slice(0, 4).join("; "));
+    check(!problems.header.length, `${size}: the band holds the name, the mode, the stepper and the controls in one row, and the three figures stand clear of the claim, on every step`, problems.header.slice(0, 4).join("; "));
+    check(!problems.talk.length, `${size}: the name, the mode, the six steps and the header's controls stand on one line in the band`, problems.talk.slice(0, 4).join("; "));
+    check(!problems.clearance.length, `${size}: the step labels keep clear of the mode and the header's controls`, problems.clearance.slice(0, 4).join("; "));
     check(!problems.targets.length, `${size}: on every step every target is at its size: 40 px, 32 px on the canvas and in the panel (Vici's small control size), the byline's links and the mode tag's hover area 40 px; only links inside a line of text keep the line (${[...inlineLinks].join(", ")})`, problems.targets.slice(0, 4).join("; "));
     check(!problems.blocks.length, `${size}: the nine blocks have room on every step`, problems.blocks.slice(0, 4).join("; "));
     check(!problems.heads.length, `${size}: every block keeps its name and its state tags whole`, problems.heads.slice(0, 6).join("; "));
-    check(!problems.credit.length, `${size}: the byline above the canvas, the credit and the fictional label under it, on every step`, problems.credit.slice(0, 4).join("; "));
+    check(!problems.credit.length, `${size}: the credit and the fictional label under the canvas, the byline closing the screen under the bar and in view, on every step`, problems.credit.slice(0, 4).join("; "));
     check(!problems.bar.length, `${size}: the bar under the story and its action are in view on every step`, problems.bar.slice(0, 4).join("; "));
     check(!problems.cut.length, `${size}: no text is cut off, items' first lines on the canvas apart`, problems.cut.slice(0, 4).join(" | "));
     check(!problems.panel.length, `${size}: where the person decides (Start, Complete, Adapt) the panel shows everything without scrolling`, problems.panel.slice(0, 4).join("; "));
@@ -451,14 +452,14 @@ try {
         const at = `live ${v.name}`;
         const vh = m.viewport.height;
         if (!(m.scrollX <= 0 && m.scrollY <= 0 && m.workspaceScroll <= 1)) bad.fit.push(`${at} (x ${m.scrollX}, y ${m.scrollY}, workspace ${m.workspaceScroll})`);
-        if (!(m.header.height <= (height <= 720 ? 112 : 120) && !m.tilesOverlapActions && !m.tilesOverlapEachOther)) bad.header.push(`${at} (${Math.round(m.header.height)} px)`);
+        if (!(m.header.height <= 72 && !m.tilesOverlapActions && !m.tilesOverlapEachOther)) bad.header.push(`${at} (${Math.round(m.header.height)} px)`);
         if (!(Math.max(...m.talkTops) - Math.min(...m.talkTops) <= 4 && m.talkRight <= m.viewport.width && m.labelClearance >= 8)) bad.talk.push(`${at} (centres ${m.talkTops.join(", ")}, clearance ${Math.round(m.labelClearance)})`);
         // The run is of Tidewell Lines, filled in from its scenario: fictional, and the label says so, under
         // the canvas, from the moment its canvas is filled in.
         const fictional = v.name !== "start-empty";
         if (!(m.live && m.tape && (fictional ? m.fictional && m.fictional.top >= m.canvas.bottom - 1 : m.fictional === null))) bad.tape.push(`${at} (live ${m.live}, tape "${m.tape}", fictional ${m.fictional ? "shown" : "hidden"})`);
         if (m.targets.length) bad.targets.push(`${at}: ${m.targets.slice(0, 4).join(", ")}`);
-        if (!(m.credit.bottom <= vh && m.credit.top >= m.canvas.bottom - 1 && m.byline.bottom <= m.canvas.top)) bad.credit.push(at);
+        if (!(m.credit.bottom <= vh && m.credit.top >= m.canvas.bottom - 1 && (v.dialog || (m.bar && m.byline.top >= m.bar.bottom - 1)) && m.byline.bottom <= vh + 0.5)) bad.credit.push(at);
         if (!v.dialog && !(m.bar && m.cta && m.bar.bottom <= vh + 0.5 && m.cta.bottom <= vh + 0.5 && m.bar.top >= m.panel.bottom - 1)) bad.bar.push(`${at} (bar ${m.bar ? `${Math.round(m.bar.top)}–${Math.round(m.bar.bottom)}` : "missing"}, action ${m.cta ? "shown" : "missing"}, window ${vh})`);
         if (m.cut.length) bad.cut.push(`${at}: ${m.cut.slice(0, 4).join("; ")}`);
         if (m.panelScroll > 1) (v.decides ? bad.panel : bad.scrolls).push(`${at} (${m.panelScroll} px)`);
@@ -477,10 +478,10 @@ try {
       const names = lv.map((v) => v.name).join(", ");
       check(lv.length === 14 && !bad.states.length, `${size}: the live run shows its fourteen screens (${names})`, bad.states.join("; "));
       check(!bad.fit.length, `${size}: every live screen fits the window, no scrolling sideways or down`, bad.fit.slice(0, 4).join("; "));
-      check(!bad.header.length && !bad.talk.length, `${size}: on every live screen the header keeps one band and the talk bar one line`, [...bad.header, ...bad.talk].slice(0, 4).join("; "));
+      check(!bad.header.length && !bad.talk.length, `${size}: on every live screen the band keeps one row`, [...bad.header, ...bad.talk].slice(0, 4).join("; "));
       check(!bad.tape.length, `${size}: every live screen says LIVE on the tape; the fictional label stands under the canvas once Tidewell Lines's canvas is filled in, and not before`, bad.tape.slice(0, 4).join("; "));
       check(!bad.targets.length, `${size}: on every live screen and in every dialog each target is at its size: 40 px, 32 px on the canvas and in the panel`, bad.targets.slice(0, 4).join("; "));
-      check(!bad.credit.length, `${size}: on every live screen the byline stands above the canvas and the credit under it`, bad.credit.slice(0, 4).join("; "));
+      check(!bad.credit.length, `${size}: on every live screen the credit stands under the canvas and the byline closes the screen, in view`, bad.credit.slice(0, 4).join("; "));
       check(!bad.bar.length, `${size}: on every live screen the bar and its action are in view`, bad.bar.slice(0, 4).join("; "));
       check(!bad.cut.length, `${size}: no text is cut off on a live screen, items' first lines on the canvas apart`, bad.cut.slice(0, 4).join(" | "));
       check(!bad.panel.length, `${size}: where the person decides in a live run (the Start form, the review, the decision) the panel shows everything without scrolling`, bad.panel.slice(0, 4).join("; "));

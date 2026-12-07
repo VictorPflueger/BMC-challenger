@@ -33,7 +33,9 @@ const TERMS = (list ? list.text.split(/\r?\n/) : [])
     return { re: m ? new RegExp(m[1], m[2].replace("g", "")) : new RegExp(`(^|[^\\p{L}])${escape(term)}(?![\\p{L}])`, "iu"), what };
   });
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b/g; // not "playwright@1.56.0"
-const ALLOWED_EMAIL = new Set([]);
+// Vici 2.0's landing starter, copied unchanged into vici/assets/docs/starters.js, shows a contact form
+// with a placeholder at example.com, the domain RFC 2606 reserves for examples: no one's address.
+const ALLOWED_EMAIL = new Set(["hello@example.com"]);
 const BINARY = /\.(woff2|png|jpe?g|gif|ico|pdf)$/i;
 
 const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: APP_ROOT, encoding: "utf8" })

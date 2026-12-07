@@ -19,126 +19,114 @@
   <script src="vici/dist/vici.js" defer></script>
   <script type="module" src="js/main.js"></script>
 </head>
-<body class="app-shell">
+<body class="vc-screen app-shell">
   <!-- The texts below are the English defaults: an element that names its key in data-i18n (or
-       data-i18n-attr for attributes) gets its words from js/i18n/, in English or German. -->
+       data-i18n-attr for attributes) gets its words from js/i18n/, in English or German.
+       The screen is Vici 2.0's exhibit (vc-screen): the band, then the claim with its key figures, the
+       numbered exhibits that scroll inside the body, the decision bar, and the byline in the screen's foot. -->
   <a class="vc-skip-link" href="#stage" data-i18n="p.skip">Skip to the canvas</a>
 
-  <header class="app-header">
-    <div class="brand">
-      <span class="vc-cell vc-cell--lilac" aria-hidden="true"><span class="vc-icon vc-icon--layout"></span></span>
-      <span data-i18n="app.name" class="brand-name">Business Model Canvas Challenger</span>
-    </div>
-
-    <div class="header-actions">
+  <!-- The band: the name with the website card's icon, SIMULATION or LIVE, the six steps of the run, the
+       guide, the language and the theme. Nothing here moves on by itself: a step opens by a click or a key. -->
+  <header class="vc-header app-header">
+    <div class="vc-header__inner">
+      <span class="vc-header__brand brand"><span class="vc-icon vc-icon--layout" aria-hidden="true"></span><span data-i18n="app.name" class="brand-name">Business Model Canvas Challenger</span></span>
       <span class="vc-tooltip-anchor">
         <span class="vc-tag vc-tag--lg mode-tag" id="mode-tag" data-mode="simulation" tabindex="0" aria-describedby="tip-mode"><span id="mode-text" data-i18n="p.mode.simulation">SIMULATION</span></span>
         <span class="vc-tooltip vc-tooltip--bottom" role="tooltip" id="tip-mode" data-i18n="p.mode.tip">Plays recorded agent answers through the real engine: no model is called. Run it live works on your company with your own Claude key.</span>
       </span>
-      <!-- One guide per language, each with its own button; js/lang.js shows the page's. -->
-      <button type="button" class="vc-button vc-button--secondary guide-open" data-vc-guide-open="guide-en" lang="en"><span class="vc-icon vc-icon--info" aria-hidden="true"></span>How it works</button>
-      <button type="button" class="vc-button vc-button--secondary guide-open" data-vc-guide-open="guide-de" lang="de" hidden><span class="vc-icon vc-icon--info" aria-hidden="true"></span>So funktioniert's</button>
-      <div class="vc-button-group lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:p.lang">
-        <button type="button" class="vc-button vc-button--secondary lang-option" data-lang="en" lang="en" title="English" aria-pressed="true">EN</button>
-        <button type="button" class="vc-button vc-button--secondary lang-option" data-lang="de" lang="de" title="Deutsch" aria-pressed="false">DE</button>
-      </div>
-      <span class="vc-tooltip-anchor">
-        <button type="button" class="vc-icon-button" data-vc-theme-toggle aria-labelledby="tip-theme"><span class="vc-icon vc-icon--moon vc-when-light" aria-hidden="true"></span><span class="vc-icon vc-icon--sun vc-when-dark" aria-hidden="true"></span></button>
-        <span class="vc-tooltip vc-tooltip--bottom" role="tooltip" id="tip-theme" data-i18n="p.theme">Dark or light theme</span>
-      </span>
-    </div>
-
-    <!-- The three key figures. data-vc-kpi names each in English, data-vc-kpi-de in German; each guide
-         explains them in a row of its How it works chapter. They answer first: js/kpis.js writes the
-         scenario's figures before anything plays, and strikes the old value through after the decision. -->
-    <div class="kpis" role="group" aria-label="Key figures" data-i18n-attr="aria-label:p.kpis">
-      <div class="kpi vc-stat" id="kpi-stake" data-vc-kpi="At stake a year" data-vc-kpi-de="Risiko pro Jahr" data-state="idle">
-        <p class="vc-stat__label" data-i18n="p.kpi.stake.label">At stake a year</p>
-        <p class="vc-stat__value kpi-value"><s class="vc-stat__was" hidden></s><span class="kpi-main">…</span></p>
-        <p class="vc-stat__note kpi-note">waits for a run</p>
-      </div>
-      <div class="kpi vc-stat" id="kpi-pressure" data-vc-kpi="Blocks under pressure" data-vc-kpi-de="Bausteine unter Druck" data-state="idle">
-        <p class="vc-stat__label" data-i18n="p.kpi.pressure.label">Blocks under pressure</p>
-        <p class="vc-stat__value kpi-value"><s class="vc-stat__was" hidden></s><span class="kpi-main">…</span></p>
-        <p class="vc-stat__note kpi-note">waits for the challenge</p>
-      </div>
-      <div class="kpi vc-stat" id="kpi-cost" data-vc-kpi="Session cost" data-vc-kpi-de="Sitzungskosten" data-state="idle">
-        <p class="vc-stat__label" data-i18n="p.kpi.cost.label">Session cost</p>
-        <p class="vc-stat__value kpi-value"><span class="kpi-main">…</span></p>
-        <p class="vc-stat__note kpi-note">waits for a run</p>
+      <ol class="vc-stepper steps" id="steps" aria-label="Steps of the run" data-i18n-attr="aria-label:p.talk">
+        <li class="vc-step vc-step--current" data-step="start"><button type="button" class="vc-step__button" aria-current="step"><span class="vc-step__marker" aria-hidden="true">1</span><span class="vc-step__label"><span data-i18n="p.step.start">Start</span></span></button></li>
+        <li class="vc-step" data-step="complete"><button type="button" class="vc-step__button" disabled><span class="vc-step__marker" aria-hidden="true">2</span><span class="vc-step__label"><span data-i18n="p.step.complete">Complete</span></span></button></li>
+        <li class="vc-step" data-step="challenge"><button type="button" class="vc-step__button" disabled><span class="vc-step__marker" aria-hidden="true">3</span><span class="vc-step__label"><span data-i18n="p.step.challenge">Challenge</span></span></button></li>
+        <li class="vc-step" data-step="assess"><button type="button" class="vc-step__button" disabled><span class="vc-step__marker" aria-hidden="true">4</span><span class="vc-step__label"><span data-i18n="p.step.assess">Assess</span></span></button></li>
+        <li class="vc-step" data-step="adapt"><button type="button" class="vc-step__button" disabled><span class="vc-step__marker" aria-hidden="true">5</span><span class="vc-step__label"><span data-i18n="p.step.adapt">Adapt</span></span></button></li>
+        <li class="vc-step" data-step="summary"><button type="button" class="vc-step__button" disabled><span class="vc-step__marker" aria-hidden="true">6</span><span class="vc-step__label"><span data-i18n="p.step.summary">Summary</span></span></button></li>
+      </ol>
+      <div class="vc-header__actions header-actions">
+        <!-- One guide per language, each with its own button; js/lang.js shows the page's. -->
+        <button type="button" class="vc-button vc-button--secondary vc-button--sm guide-open" data-vc-guide-open="guide-en" lang="en"><span class="vc-icon vc-icon--info" aria-hidden="true"></span>How it works</button>
+        <button type="button" class="vc-button vc-button--secondary vc-button--sm guide-open" data-vc-guide-open="guide-de" lang="de" hidden><span class="vc-icon vc-icon--info" aria-hidden="true"></span>So funktioniert's</button>
+        <div class="vc-button-group lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:p.lang">
+          <button type="button" class="vc-button vc-button--secondary vc-button--sm lang-option" data-lang="en" lang="en" aria-pressed="true">English</button>
+          <button type="button" class="vc-button vc-button--secondary vc-button--sm lang-option" data-lang="de" lang="de" aria-pressed="false">Deutsch</button>
+        </div>
+        <span class="vc-tooltip-anchor">
+          <button type="button" class="vc-icon-button" data-vc-theme-toggle aria-labelledby="tip-theme"><span class="vc-icon vc-icon--moon vc-when-light" aria-hidden="true"></span><span class="vc-icon vc-icon--sun vc-when-dark" aria-hidden="true"></span></button>
+          <span class="vc-tooltip vc-tooltip--bottom" role="tooltip" id="tip-theme" data-i18n="p.theme">Dark or light theme</span>
+        </span>
       </div>
     </div>
   </header>
-
-  <!-- What the tool does and how real its data is, in one sentence of the brief's, beside the byline. -->
-  <div class="intro">
-    <p class="intro-text" data-i18n="p.strip">AI agents complete a Business Model Canvas, find where it breaks, put a figure on it and rebuild the weak blocks. The simulation uses fictional companies; a live run uses your company and your Claude key.</p>
-    <p class="vc-byline">
-      <span class="vc-byline__label" data-i18n="p.byline.label">Built by</span>
-      <a class="vc-byline__person" href="https://www.linkedin.com/in/victorpflueger" rel="author noopener" target="_blank">
-        <span class="vc-avatar vc-avatar--xs"><img src="vici/assets/brand/portrait-96.jpg" alt="" width="96" height="96"></span>
-        <span class="vc-byline__name">Victor Pflüger</span>
-        <img class="vc-platform-mark" src="vici/assets/marks/linkedin.png" alt="" width="840" height="779">
-        <span class="vc-visually-hidden" data-i18n="p.byline.linkedin"> on LinkedIn (opens in a new tab)</span>
-      </a>
-      <span class="vc-tooltip-anchor">
-        <a class="vc-byline__icon" href="https://victorpflueger.github.io/VIP/index.html" rel="author noopener" target="_blank" aria-label="Victor Pflüger's website (opens in a new tab)" data-i18n-attr="aria-label:p.byline.website"><span class="vc-icon vc-icon--globe-hex" aria-hidden="true"></span></a>
-        <span class="vc-tooltip vc-tooltip--bottom" aria-hidden="true" data-i18n="p.byline.tip">Website</span>
-      </span>
-    </p>
-  </div>
-
-  <!-- The talk track's bar: Play, Pause or Replay on one button, then the six steps between Back and Next,
-       then Run it live with the AI notice beside it (Vici, Presenting step by step). In a live run Play
-       stands aside and Run it live reads Back to the simulation. -->
-  <nav class="talk" aria-label="Steps of the run" data-i18n-attr="aria-label:p.talk">
-    <button type="button" class="vc-button vc-button--secondary play" id="play" data-state="play"><span class="vc-icon vc-icon--play" aria-hidden="true"></span><span id="play-text">Play</span></button>
-    <button type="button" class="vc-button vc-button--ghost stepbar-back" id="btn-back" disabled><span class="vc-icon vc-icon--chevron-left" aria-hidden="true"></span><span data-i18n="p.back">Back</span></button>
-    <ol class="vc-stepper steps" id="steps">
-      <li class="vc-step" data-step="start"><button type="button" class="vc-step__button" aria-current="step"><span class="vc-step__marker" aria-hidden="true">1</span><span class="vc-step__label"><span data-i18n="p.step.start">Start</span></span></button></li>
-      <li class="vc-step" data-step="complete"><button type="button" class="vc-step__button" disabled><span class="vc-step__marker" aria-hidden="true">2</span><span class="vc-step__label"><span data-i18n="p.step.complete">Complete</span></span></button></li>
-      <li class="vc-step" data-step="challenge"><button type="button" class="vc-step__button" disabled><span class="vc-step__marker" aria-hidden="true">3</span><span class="vc-step__label"><span data-i18n="p.step.challenge">Challenge</span></span></button></li>
-      <li class="vc-step" data-step="assess"><button type="button" class="vc-step__button" disabled><span class="vc-step__marker" aria-hidden="true">4</span><span class="vc-step__label"><span data-i18n="p.step.assess">Assess</span></span></button></li>
-      <li class="vc-step" data-step="adapt"><button type="button" class="vc-step__button" disabled><span class="vc-step__marker" aria-hidden="true">5</span><span class="vc-step__label"><span data-i18n="p.step.adapt">Adapt</span></span></button></li>
-      <li class="vc-step" data-step="summary"><button type="button" class="vc-step__button" disabled><span class="vc-step__marker" aria-hidden="true">6</span><span class="vc-step__label"><span data-i18n="p.step.summary">Summary</span></span></button></li>
-    </ol>
-    <button type="button" class="vc-button vc-button--secondary stepbar-next" id="btn-next"><span data-i18n="p.next">Next</span><span class="vc-icon vc-icon--chevron-right" aria-hidden="true"></span></button>
-    <button type="button" class="vc-button vc-button--secondary live" id="live"><span id="live-text" data-i18n="p.live">Run it live</span></button>
-    <span class="vc-tag vc-tag--feature ai-notice"><span class="vc-icon vc-icon--sparkle" aria-hidden="true"></span><span data-i18n="p.ai">You are interacting with an AI system</span></span>
-  </nav>
   <p class="vc-visually-hidden" id="announce" aria-live="polite"></p>
 
-  <main class="workspace" id="stage" tabindex="-1">
-    <section class="stage" aria-labelledby="step-title">
-      <div class="stage-head">
-        <!-- The step's title answers one question with its figure; it takes the focus at every step change. -->
-        <h1 class="stage-title" id="step-title" tabindex="-1">The canvas</h1>
+  <main class="vc-screen__main workspace" id="stage" tabindex="-1">
+    <!-- The claim: the step's one sentence, its figure under the highlighter, and under it what the tool
+         does and how real its data is. The three key figures stand beside it, top right. -->
+    <section class="vc-screen__head stage-head" aria-label="This step" data-i18n-attr="aria-label:p.head">
+      <div class="claim">
+        <!-- The claim takes the focus at every step change, for screen readers. -->
+        <h1 class="vc-claim stage-title" id="step-title" tabindex="-1">The canvas</h1>
         <p class="stage-lead" id="step-lead"></p>
         <p class="stage-tags"><span class="vc-tag vc-tag--warning stale" id="stale" hidden><span class="vc-icon vc-icon--warning" aria-hidden="true"></span><span class="stale-text"></span></span></p>
       </div>
-      <!-- The nine blocks in the canvas's classic layout, in Vici's framework view: js/view.js draws each
-           step's canvas, the block states and the items; css/app.css places the blocks with grid areas.
-           Strategyzer's credit stands under every canvas this tool draws. -->
-      <div class="vc-framework canvas" id="canvas" role="group" aria-label="Business Model Canvas, nine blocks" data-i18n-attr="aria-label:p.canvas">
-        <section class="vc-framework__area block" data-block="partners" aria-labelledby="blk-partners"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-partners" data-i18n="block.partners.name">Key partners</h2></header><p class="vc-framework__empty block-question" data-i18n="block.partners.question">Who helps us deliver, and with what?</p></section>
-        <section class="vc-framework__area block" data-block="activities" aria-labelledby="blk-activities"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-activities" data-i18n="block.activities.name">Key activities</h2></header><p class="vc-framework__empty block-question" data-i18n="block.activities.question">What must we do well to deliver the value proposition?</p></section>
-        <section class="vc-framework__area block" data-block="resources" aria-labelledby="blk-resources"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-resources" data-i18n="block.resources.name">Key resources</h2></header><p class="vc-framework__empty block-question" data-i18n="block.resources.question">Which assets does the model depend on?</p></section>
-        <section class="vc-framework__area block" data-block="value" aria-labelledby="blk-value"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-value" data-i18n="block.value.name">Value propositions</h2></header><p class="vc-framework__empty block-question" data-i18n="block.value.question">What do we offer each segment, and why do they choose us?</p></section>
-        <section class="vc-framework__area block" data-block="relationships" aria-labelledby="blk-relationships"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-relationships" data-i18n="block.relationships.name">Customer relationships</h2></header><p class="vc-framework__empty block-question" data-i18n="block.relationships.question">How do we win, keep and grow customers?</p></section>
-        <section class="vc-framework__area block" data-block="channels" aria-labelledby="blk-channels"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-channels" data-i18n="block.channels.name">Channels</h2></header><p class="vc-framework__empty block-question" data-i18n="block.channels.question">How do we reach and serve each segment?</p></section>
-        <section class="vc-framework__area block" data-block="segments" aria-labelledby="blk-segments"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-segments" data-i18n="block.segments.name">Customer segments</h2></header><p class="vc-framework__empty block-question" data-i18n="block.segments.question">For whom do we create value?</p></section>
-        <section class="vc-framework__area block" data-block="costs" aria-labelledby="blk-costs"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-costs" data-i18n="block.costs.name">Cost structure</h2></header><p class="vc-framework__empty block-question" data-i18n="block.costs.question">What are the largest costs, fixed and variable?</p></section>
-        <section class="vc-framework__area block" data-block="revenue" aria-labelledby="blk-revenue"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-revenue" data-i18n="block.revenue.name">Revenue streams</h2></header><p class="vc-framework__empty block-question" data-i18n="block.revenue.question">What do customers pay for, how and how much?</p></section>
+      <!-- The three key figures. data-vc-kpi names each in English, data-vc-kpi-de in German; each guide
+           explains them in a row of its How it works chapter. They answer first: js/kpis.js writes the
+           scenario's figures before anything runs, and after the decision puts the old value struck through
+           in front of the new one, through Vici.figure(). -->
+      <div class="vc-figures kpis" role="group" aria-label="Key figures" data-i18n-attr="aria-label:p.kpis">
+        <div class="vc-stat kpi" id="kpi-stake" data-vc-kpi="At stake a year" data-vc-kpi-de="Risiko pro Jahr" data-state="idle">
+          <p class="vc-stat__label" data-i18n="p.kpi.stake.label">At stake a year</p>
+          <p class="vc-stat__value kpi-value">…</p>
+          <p class="vc-stat__note kpi-note">waits for a run</p>
+        </div>
+        <div class="vc-stat kpi" id="kpi-pressure" data-vc-kpi="Blocks under pressure" data-vc-kpi-de="Bausteine unter Druck" data-state="idle">
+          <p class="vc-stat__label" data-i18n="p.kpi.pressure.label">Blocks under pressure</p>
+          <p class="vc-stat__value kpi-value">…</p>
+          <p class="vc-stat__note kpi-note">waits for the challenge</p>
+        </div>
+        <div class="vc-stat kpi" id="kpi-cost" data-vc-kpi="Session cost" data-vc-kpi-de="Sitzungskosten" data-state="idle">
+          <p class="vc-stat__label" data-i18n="p.kpi.cost.label">Session cost</p>
+          <p class="vc-stat__value kpi-value">…</p>
+          <p class="vc-stat__note kpi-note">waits for a run</p>
+        </div>
       </div>
-      <div class="credit-row">
-        <p class="credit"><span data-i18n="p.credit.label">The Business Model Canvas:</span> <a href="https://www.strategyzer.com" rel="noopener" target="_blank">Strategyzer.com</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener license" target="_blank">CC BY-SA 3.0</a></p>
-        <p class="fictional"><span class="vc-icon vc-icon--info" aria-hidden="true"></span><span data-i18n="p.fictional">Fictional company, illustrative figures</span></p>
-      </div>
-      <!-- The step's panel and, under it, the bar that says what happens next (js/view.js). -->
-      <section class="panel" id="panel" aria-label="The step in detail" data-i18n-attr="aria-label:p.panel"></section>
-      <div class="bar" id="bar"></div>
     </section>
-  </main>
+
+    <!-- The exhibits: the canvas (Exhibit n.1) and the step in detail (Exhibit n.2), each with its number,
+         its caption and its source line; js/view.js numbers and words them for the step shown. -->
+    <div class="vc-screen__body stage" role="region" aria-label="Exhibits" data-i18n-attr="aria-label:p.exhibits">
+      <figure class="vc-exhibit exhibit-canvas" aria-labelledby="canvas-caption">
+        <figcaption id="canvas-caption"><span class="vc-exhibit__no" id="canvas-no">Exhibit 1.1</span><span id="canvas-cap" data-i18n="ex.canvas.start">The canvas as the company's team filled it</span></figcaption>
+        <!-- The nine blocks in the canvas's classic layout, in Vici's framework view: js/view.js draws each
+             step's canvas, the block states and the items; css/app.css places the blocks with grid areas. -->
+        <div class="vc-framework canvas" id="canvas" role="group" aria-label="Business Model Canvas, nine blocks" data-i18n-attr="aria-label:p.canvas">
+          <section class="vc-framework__area block" data-block="partners" aria-labelledby="blk-partners"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-partners" data-i18n="block.partners.name">Key partners</h2></header><p class="vc-framework__empty block-question" data-i18n="block.partners.question">Who helps us deliver, and with what?</p></section>
+          <section class="vc-framework__area block" data-block="activities" aria-labelledby="blk-activities"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-activities" data-i18n="block.activities.name">Key activities</h2></header><p class="vc-framework__empty block-question" data-i18n="block.activities.question">What must we do well to deliver the value proposition?</p></section>
+          <section class="vc-framework__area block" data-block="resources" aria-labelledby="blk-resources"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-resources" data-i18n="block.resources.name">Key resources</h2></header><p class="vc-framework__empty block-question" data-i18n="block.resources.question">Which assets does the model depend on?</p></section>
+          <section class="vc-framework__area block" data-block="value" aria-labelledby="blk-value"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-value" data-i18n="block.value.name">Value propositions</h2></header><p class="vc-framework__empty block-question" data-i18n="block.value.question">What do we offer each segment, and why do they choose us?</p></section>
+          <section class="vc-framework__area block" data-block="relationships" aria-labelledby="blk-relationships"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-relationships" data-i18n="block.relationships.name">Customer relationships</h2></header><p class="vc-framework__empty block-question" data-i18n="block.relationships.question">How do we win, keep and grow customers?</p></section>
+          <section class="vc-framework__area block" data-block="channels" aria-labelledby="blk-channels"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-channels" data-i18n="block.channels.name">Channels</h2></header><p class="vc-framework__empty block-question" data-i18n="block.channels.question">How do we reach and serve each segment?</p></section>
+          <section class="vc-framework__area block" data-block="segments" aria-labelledby="blk-segments"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-segments" data-i18n="block.segments.name">Customer segments</h2></header><p class="vc-framework__empty block-question" data-i18n="block.segments.question">For whom do we create value?</p></section>
+          <section class="vc-framework__area block" data-block="costs" aria-labelledby="blk-costs"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-costs" data-i18n="block.costs.name">Cost structure</h2></header><p class="vc-framework__empty block-question" data-i18n="block.costs.question">What are the largest costs, fixed and variable?</p></section>
+          <section class="vc-framework__area block" data-block="revenue" aria-labelledby="blk-revenue"><header class="vc-framework__head"><h2 class="vc-framework__title block-name" id="blk-revenue" data-i18n="block.revenue.name">Revenue streams</h2></header><p class="vc-framework__empty block-question" data-i18n="block.revenue.question">What do customers pay for, how and how much?</p></section>
+        </div>
+        <!-- Strategyzer's credit stands under every canvas this tool draws; "Fictional company" under every
+             canvas of the simulation. -->
+        <p class="vc-exhibit__source credit-row"><span class="credit"><span data-i18n="p.credit.label">Source: the canvas from</span> <a href="https://www.strategyzer.com" rel="noopener" target="_blank">Strategyzer.com</a>, <span data-i18n="p.credit.licence">under the Creative Commons licence</span> <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener license" target="_blank" data-vc-verbatim>CC BY-SA 3.0</a>.</span> <span class="fictional" data-i18n="p.fictional">Fictional company, illustrative figures.</span></p>
+      </figure>
+      <figure class="vc-exhibit exhibit-panel" aria-labelledby="panel-caption">
+        <figcaption id="panel-caption"><span class="vc-exhibit__no" id="panel-no">Exhibit 1.2</span><span id="panel-cap" data-i18n="ex.panel.start">Three fictional companies to challenge</span></figcaption>
+        <!-- The step in detail (js/view.js). -->
+        <section class="panel" id="panel" aria-label="The step in detail" data-i18n-attr="aria-label:p.panel"></section>
+        <p class="vc-exhibit__source" id="panel-source" data-i18n="src.panel.start">Source: three fictional companies written for this tool; their figures are illustrative.</p>
+      </figure>
+    </div>
+
+    <!-- The decision bar: where the story waits for the person it says "Your turn", what to decide and what
+         that changes, with the one primary action; elsewhere it names the next step. Back, and Run it live
+         with the AI notice beside it, stand at its end (js/view.js). -->
+    <div class="vc-turn bar" id="bar" role="region" aria-label="Your turn" data-i18n-attr="aria-label:turn.title"></div>
 
   <!-- A block, opened from the canvas: every item in full, with who wrote it and what it rests on. -->
   <dialog class="vc-dialog block-dialog" id="block-dialog" aria-labelledby="block-dialog-title">
@@ -191,7 +179,7 @@
       <button type="button" class="vc-icon-button" data-vc-close aria-label="Close" data-i18n-attr="aria-label:p.close"><span class="vc-icon vc-icon--close" aria-hidden="true"></span></button>
     </header>
     <div class="vc-dialog__body vc-live__body">
-      <p class="vc-help live-public"><span class="vc-icon vc-icon--info" aria-hidden="true"></span><span data-i18n="live.public">Public information only: never enter confidential, personal or otherwise protected data. A live run sends it to Anthropic's API, under your key and its terms.</span></p>
+      <p class="vc-help live-public"><span class="vc-icon vc-icon--info" aria-hidden="true"></span><span data-i18n="live.public">Public information only: never enter confidential, personal or otherwise protected data. A live run sends it to Anthropic's API (application programming interface), under your key and its terms.</span></p>
       <p class="vc-help vc-help--error" id="live-frame" role="alert" hidden><span class="vc-icon vc-icon--error" aria-hidden="true"></span><span data-i18n="live.frame">This page runs inside another page. Open it in its own tab to run it live.</span></p>
       <section class="vc-live__part vc-live__key">
         <label class="vc-label" for="live-key" data-i18n="live.key">Your Claude API key</label>
@@ -252,7 +240,7 @@
             <tr><th scope="row">You enter</th><td>A company and the canvas items you know, from none to all nine blocks</td></tr>
             <tr><th scope="row">The agents</th><td>Complete the canvas, challenge it, price each issue, propose responses and write the summary</td></tr>
             <tr><th scope="row">You decide</th><td>Which of the AI's items to keep and which response to take for each issue</td></tr>
-            <tr><th scope="row">You get</th><td>A report as PDF and HTML, and a JSON file for the Prototype Ideator</td></tr>
+            <tr><th scope="row">You get</th><td>A report to print or keep as a web page, and a data file for the Prototype Ideator</td></tr>
           </tbody>
         </table></div>
       </section>
@@ -271,25 +259,25 @@
       </section>
       <section class="vc-guide__chapter" data-vc-chapter="real" data-vc-nav="What is real">
         <h3>Real facts, fictional companies, nothing kept</h3>
-        <p class="vc-guide__lead">The simulated companies are fictional; the laws, prices and market facts they meet are real and carry their source and date. Lilac marks what the AI wrote.</p>
+        <p class="vc-guide__lead">The simulated companies are fictional; the laws, prices and market facts they meet are real and carry their source and date. The info colour and the sparkle mark what the AI wrote.</p>
         <div class="vc-table-wrap"><table class="vc-table vc-table--compact">
           <caption>Where everything comes from</caption>
           <tbody>
             <tr><th scope="row">Real</th><td>Every law, price and market fact, each with its source and the date it was read</td></tr>
             <tr><th scope="row">Fictional</th><td>The three companies and their own figures</td></tr>
-            <tr><th scope="row">The canvas</th><td>Adapted from The Business Model Canvas by Strategyzer AG (Strategyzer.com, CC BY-SA 3.0); the questions on each block are this tool's own</td></tr>
+            <tr><th scope="row">The canvas</th><td>Adapted from The Business Model Canvas by Strategyzer AG (Strategyzer.com), under the Creative Commons licence <span data-vc-verbatim>CC BY-SA 3.0</span>; the questions on each block are this tool's own</td></tr>
             <tr><th scope="row">Kept</th><td>Nothing: your key and your inputs stay in this tab's memory and are gone when you close it</td></tr>
             <tr><th scope="row">The agents</th><td>In the simulation, recorded: answers written for each company and checked against the same rules a live run must pass. In a live run, Claude models working on your own key</td></tr>
-            <tr><th scope="row">This version</th><td>1.0.0 plays the three companies, runs live on your own Claude key and ends in the report: PDF, HTML and the file for the Prototype Ideator</td></tr>
+            <tr><th scope="row">This version</th><td>2.0.0 plays the three companies, runs live on your own Claude key and ends in the report, to print, to keep as a web page and as the file for the Prototype Ideator</td></tr>
           </tbody>
         </table></div>
       </section>
       <section class="vc-guide__chapter" data-vc-chapter="present" data-vc-nav="How to present">
         <h3>Show it in five minutes</h3>
-        <p class="vc-guide__lead">Start the agents and it plays by itself, stopping where you act. Space pauses, the arrow keys move.</p>
+        <p class="vc-guide__lead">Five steps, five minutes. Nothing moves on by itself: Next, the steps in the band, the arrow keys or a clicker move the story when you are ready.</p>
         <ol class="vc-guide__path">
           <li><strong>Point at the key figures.</strong> <span class="vc-guide__say">“Tidewell Lines has <span data-fig="lead.stake">€32.9m</span> a year at stake and <span data-fig="lead.pressure">6 of 9</span> blocks under pressure. A live run like this would cost <span data-fig="lead.cost">≈ €0.05</span>.”</span> <span class="vc-guide__time">1 min</span></li>
-          <li><strong>Start and Complete: the AI's additions.</strong> <span class="vc-guide__say">“The team filled five blocks. The agents added <span data-fig="lead.ai">10</span> items in lilac, and each says what it rests on.”</span> <span class="vc-guide__time">1 min</span></li>
+          <li><strong>Start and Complete: the AI's additions.</strong> <span class="vc-guide__say">“The team filled five blocks. The agents added <span data-fig="lead.ai">10</span> items with the sparkle, and each says what it rests on.”</span> <span class="vc-guide__time">1 min</span></li>
           <li><strong>Challenge: the first issue.</strong> <span class="vc-guide__say">“Emission allowances raise the cost of every European call, and the source is the Commission's own page.”</span> <span class="vc-guide__time">1 min</span></li>
           <li><strong>Adapt: choose and apply.</strong> <span class="vc-guide__say">“Pass the cost on, plan both routes, sell an emissions statement: <span data-fig="lead.left">€7.8m</span> is left a year, and <span data-fig="lead.pressureAfter">2 of 9</span> blocks stay under pressure.”</span> <span class="vc-guide__time">1 min</span></li>
           <li><strong>Summary: the report, then your company.</strong> <span class="vc-guide__say">“Download the report: every page carries its footer, and every canvas the Strategyzer credit. Agents wrote the words, code computed every figure. Run it live does the same for your company, on your own Claude key.”</span> <span class="vc-guide__time">1 min</span></li>
@@ -310,54 +298,54 @@
     <div class="vc-guide__chapters">
       <section class="vc-guide__chapter" data-vc-chapter="what" data-vc-nav="Was er tut">
         <h3>Wo ein Geschäftsmodell bricht und was das kostet</h3>
-        <p class="vc-guide__lead">Nennen Sie ein Unternehmen und füllen Sie so viel von seinem Business Model Canvas aus, wie Sie wissen. KI-Agenten finden, wo das Modell bricht, beziffern jede Schwachstelle pro Jahr und schlagen vor, wie sich die schwachen Bausteine neu aufbauen lassen.</p>
+        <p class="vc-guide__lead">Nennen Sie ein Unternehmen und füllen Sie so viel von seinem Business Model Canvas aus, wie Sie wissen. Agenten mit KI finden, wo es bricht, beziffern jede Schwachstelle pro Jahr und schlagen vor, wie Sie es neu aufbauen.</p>
         <div class="vc-table-wrap"><table class="vc-table vc-table--compact">
           <caption>Was hineingeht und was herauskommt</caption>
           <tbody>
             <tr><th scope="row">Sie geben ein</th><td>Ein Unternehmen und die Einträge, die Sie kennen, von keinem bis zu allen neun Bausteinen</td></tr>
             <tr><th scope="row">Die Agenten</th><td>Ergänzen das Canvas, hinterfragen es, beziffern jede Schwachstelle, schlagen Antworten vor und schreiben die Zusammenfassung</td></tr>
             <tr><th scope="row">Sie entscheiden</th><td>Welche Einträge der KI bleiben und welche Antwort Sie je Schwachstelle wählen</td></tr>
-            <tr><th scope="row">Sie erhalten</th><td>Einen Bericht als PDF und HTML und eine JSON-Datei für den Prototype Ideator</td></tr>
+            <tr><th scope="row">Sie erhalten</th><td>Einen Bericht zum Drucken oder als Webseite und eine Datendatei für den Prototype Ideator</td></tr>
           </tbody>
         </table></div>
       </section>
       <section class="vc-guide__chapter" data-vc-chapter="how" data-vc-nav="So funktioniert's">
         <h3>Agenten schreiben, Code rechnet jede Zahl</h3>
-        <p class="vc-guide__lead">Fünf Agenten, mit Recherche sechs, geben je eine strukturierte Antwort. Code prüft jede Antwort, bewertet jede Schwachstelle nach Auswirkung, Wahrscheinlichkeit und Euro-Spanne und errechnet die drei Kennzahlen oben.</p>
+        <p class="vc-guide__lead">Fünf Agenten, mit Recherche sechs, geben je eine strukturierte Antwort. Code prüft jede Antwort, bewertet jede Schwachstelle nach Auswirkung, Wahrscheinlichkeit und Spanne in Euro und errechnet die drei Kennzahlen oben.</p>
         <div class="vc-table-wrap"><table class="vc-table vc-table--compact">
           <caption>Kennzahlen</caption>
           <thead><tr><th scope="col">Kennzahl</th><th scope="col">Was sie misst</th><th scope="col" class="vc-num">Tidewell Lines</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Risiko pro Jahr</th><td>Der erwartete Verlust pro Jahr aus den gefundenen Schwachstellen: die Mitte jeder Euro-Spanne mal ihre Wahrscheinlichkeit. Nach Ihrer Wahl zeigt sie, was bleibt, den alten Wert durchgestrichen</td><td class="vc-num"><span data-fig="lead.stake">32,9 Mio. €</span></td></tr>
+            <tr><th scope="row">Risiko pro Jahr</th><td>Der erwartete Verlust pro Jahr aus den gefundenen Schwachstellen: die Mitte jeder Spanne in Euro mal ihre Wahrscheinlichkeit. Nach Ihrer Wahl zeigt sie, was bleibt, den alten Wert durchgestrichen</td><td class="vc-num"><span data-fig="lead.stake">32,9 Mio. €</span></td></tr>
             <tr><th scope="row">Bausteine unter Druck</th><td>Wie viele der neun Bausteine eine Schwachstelle der Stufe mittel oder höher tragen</td><td class="vc-num"><span data-fig="lead.pressure">6 von 9</span></td></tr>
-            <tr><th scope="row">Sitzungskosten</th><td>Was die Modellaufrufe kosten: im Live-Lauf gemessen gegen die Ausgabegrenze; in der Simulation geschätzt für einen Live-Lauf desselben Unternehmens mit der Einstellung Ausgewogen und Webrecherche, wie der Lauf des Szenarios sie nutzte, zu 0,894 € je Dollar</td><td class="vc-num"><span data-fig="lead.cost">≈ 0,05 €</span></td></tr>
+            <tr><th scope="row">Sitzungskosten</th><td>Was die Modellaufrufe kosten: im Livelauf gemessen gegen die Ausgabegrenze; in der Simulation geschätzt für einen Livelauf desselben Unternehmens mit der Einstellung Ausgewogen und Webrecherche, wie der Lauf des Szenarios sie nutzte, zu 0,894 € je Dollar</td><td class="vc-num"><span data-fig="lead.cost">≈ 0,05 €</span></td></tr>
           </tbody>
         </table></div>
       </section>
       <section class="vc-guide__chapter" data-vc-chapter="real" data-vc-nav="Was echt ist">
         <h3>Echte Fakten, fiktive Unternehmen, nichts gespeichert</h3>
-        <p class="vc-guide__lead">Die simulierten Unternehmen sind fiktiv; die Gesetze, Preise und Marktfakten, auf die sie treffen, sind echt und tragen Quelle und Datum. Lila markiert, was die KI geschrieben hat.</p>
+        <p class="vc-guide__lead">Die simulierten Unternehmen sind fiktiv; die Gesetze, Preise und Marktfakten, auf die sie treffen, sind echt und tragen Quelle und Datum. Die Infofarbe und der Funke markieren, was die KI geschrieben hat.</p>
         <div class="vc-table-wrap"><table class="vc-table vc-table--compact">
           <caption>Woher alles kommt</caption>
           <tbody>
             <tr><th scope="row">Echt</th><td>Jedes Gesetz, jeder Preis und jede Marktentwicklung, mit Quelle und Lesedatum</td></tr>
             <tr><th scope="row">Fiktiv</th><td>Die drei Unternehmen und ihre eigenen Zahlen</td></tr>
-            <tr><th scope="row">Das Canvas</th><td>Angepasst nach dem Business Model Canvas der Strategyzer AG (Strategyzer.com, CC BY-SA 3.0); die Fragen in den Bausteinen stammen von diesem Werkzeug</td></tr>
+            <tr><th scope="row">Das Canvas</th><td>Angepasst nach dem Business Model Canvas der Strategyzer AG (Strategyzer.com), unter der Lizenz Creative Commons <span data-vc-verbatim>CC BY-SA 3.0</span>; die Fragen in den Bausteinen stammen von diesem Werkzeug</td></tr>
             <tr><th scope="row">Gespeichert</th><td>Nichts: Ihr Schlüssel und Ihre Eingaben bleiben im Speicher dieses Tabs und sind weg, wenn Sie ihn schließen</td></tr>
-            <tr><th scope="row">Die Agenten</th><td>In der Simulation aufgezeichnet: Antworten, die für jedes Unternehmen geschrieben und nach denselben Regeln geprüft sind, die ein Live-Lauf erfüllen muss. Im Live-Lauf Claude-Modelle, die mit Ihrem eigenen Schlüssel arbeiten</td></tr>
-            <tr><th scope="row">Diese Version</th><td>1.0.0 spielt die drei Unternehmen ab, läuft live mit Ihrem eigenen Claude-Schlüssel und endet im Bericht: PDF, HTML und die Datei für den Prototype Ideator</td></tr>
+            <tr><th scope="row">Die Agenten</th><td>In der Simulation aufgezeichnet: Antworten, die für jedes Unternehmen geschrieben und nach denselben Regeln geprüft sind, die ein Livelauf erfüllen muss. Im Livelauf Modelle von Claude, die mit Ihrem eigenen Schlüssel arbeiten</td></tr>
+            <tr><th scope="row">Diese Version</th><td>2.0.0 spielt die drei Unternehmen ab, läuft live mit Ihrem eigenen Schlüssel für Claude und endet im Bericht, zum Drucken, als Webseite und als Datei für den Prototype Ideator</td></tr>
           </tbody>
         </table></div>
       </section>
       <section class="vc-guide__chapter" data-vc-chapter="present" data-vc-nav="So präsentieren Sie">
         <h3>In fünf Minuten zeigen</h3>
-        <p class="vc-guide__lead">Starten Sie die Agenten, dann läuft die Vorführung von selbst und hält, wo Sie handeln. Die Leertaste pausiert, die Pfeiltasten blättern.</p>
+        <p class="vc-guide__lead">Fünf Schritte, fünf Minuten. Nichts geht von selbst weiter: Weiter, die Schritte im Band, die Pfeiltasten oder ein Presenter bewegen die Geschichte, wenn Sie so weit sind.</p>
         <ol class="vc-guide__path">
-          <li><strong>Auf die Kennzahlen zeigen.</strong> <span class="vc-guide__say">„Bei Tidewell Lines stehen <span data-fig="lead.stake">32,9 Mio. €</span> im Jahr auf dem Spiel, <span data-fig="lead.pressure">6 von 9</span> Bausteinen stehen unter Druck. Ein Live-Lauf wie dieser kostet <span data-fig="lead.cost">≈ 0,05 €</span>.“</span> <span class="vc-guide__time">1 min</span></li>
-          <li><strong>Start und Ergänzen: was die KI hinzufügt.</strong> <span class="vc-guide__say">„Das Team hat fünf Bausteine gefüllt. Die Agenten haben <span data-fig="lead.ai">10</span> Einträge in Lila ergänzt, und jeder sagt, worauf er beruht.“</span> <span class="vc-guide__time">1 min</span></li>
+          <li><strong>Auf die Kennzahlen zeigen.</strong> <span class="vc-guide__say">„Bei Tidewell Lines stehen <span data-fig="lead.stake">32,9 Mio. €</span> im Jahr auf dem Spiel, <span data-fig="lead.pressure">6 von 9</span> Bausteinen stehen unter Druck. Ein Livelauf wie dieser kostet <span data-fig="lead.cost">≈ 0,05 €</span>.“</span> <span class="vc-guide__time">1 min</span></li>
+          <li><strong>Start und Ergänzen: was die KI hinzufügt.</strong> <span class="vc-guide__say">„Das Team hat fünf Bausteine gefüllt. Die Agenten haben <span data-fig="lead.ai">10</span> Einträge mit dem Funken ergänzt, und jeder sagt, worauf er beruht.“</span> <span class="vc-guide__time">1 min</span></li>
           <li><strong>Hinterfragen: die erste Schwachstelle.</strong> <span class="vc-guide__say">„Emissionszertifikate verteuern jeden Anlauf in Europa, und die Quelle ist die Seite der Kommission selbst.“</span> <span class="vc-guide__time">1 min</span></li>
           <li><strong>Anpassen: wählen und anwenden.</strong> <span class="vc-guide__say">„Kosten weitergeben, beide Routen planen, eine Emissionsbescheinigung verkaufen: Es bleiben <span data-fig="lead.left">7,8 Mio. €</span> im Jahr, und <span data-fig="lead.pressureAfter">2 von 9</span> Bausteinen bleiben unter Druck.“</span> <span class="vc-guide__time">1 min</span></li>
-          <li><strong>Fazit: der Bericht, dann Ihr Unternehmen.</strong> <span class="vc-guide__say">„Laden Sie den Bericht herunter: Jede Seite trägt ihre Fußzeile, jedes Canvas den Hinweis auf Strategyzer. Die Agenten haben die Worte geschrieben, Code hat jede Zahl gerechnet. Live starten macht dasselbe für Ihr Unternehmen, mit Ihrem eigenen Claude-Schlüssel.“</span> <span class="vc-guide__time">1 min</span></li>
+          <li><strong>Fazit: der Bericht, dann Ihr Unternehmen.</strong> <span class="vc-guide__say">„Laden Sie den Bericht herunter: Jede Seite trägt ihre Fußzeile, jedes Canvas den Hinweis auf Strategyzer. Die Agenten haben die Worte geschrieben, Code hat jede Zahl gerechnet. Live starten macht dasselbe für Ihr Unternehmen, mit Ihrem eigenen Schlüssel für Claude.“</span> <span class="vc-guide__time">1 min</span></li>
         </ol>
       </section>
     </div>
@@ -367,15 +355,34 @@
       <button type="button" class="vc-button" data-vc-guide-next data-vc-guide-done="Los geht's">Weiter<span class="vc-icon vc-icon--chevron-right" aria-hidden="true"></span></button>
     </footer>
   </dialog>
+  </main>
+
+  <!-- The byline ends the screen, in its foot, with what the tool does and how real its data is. -->
+  <footer class="vc-screen__foot">
+      <p class="vc-byline">
+        <span class="vc-byline__label" data-i18n="p.byline.label">Built by</span>
+        <a class="vc-byline__person" href="https://www.linkedin.com/in/victorpflueger" rel="author noopener" target="_blank">
+          <span class="vc-avatar vc-avatar--xs"><img src="vici/assets/brand/portrait-96.jpg" alt="" width="96" height="96"></span>
+          <span class="vc-byline__name">Victor Pflüger</span>
+          <img class="vc-platform-mark" src="vici/assets/marks/linkedin.png" alt="" width="840" height="779">
+          <span class="vc-visually-hidden" data-i18n="p.byline.linkedin"> on LinkedIn (opens in a new tab)</span>
+        </a>
+        <span class="vc-tooltip-anchor">
+          <a class="vc-byline__icon" href="https://victorpflueger.github.io/VIP/index.html" rel="author noopener" target="_blank" aria-label="Victor Pflüger's website (opens in a new tab)" data-i18n-attr="aria-label:p.byline.website"><span class="vc-icon vc-icon--globe" aria-hidden="true"></span></a>
+          <span class="vc-tooltip vc-tooltip--bottom" aria-hidden="true" data-i18n="p.byline.tip">Website</span>
+        </span>
+      </p>
+    <p class="foot-text" data-i18n="p.strip">AI agents find where a business model breaks, price it and rebuild it. Fictional companies in the simulation; yours, on your own key, live.</p>
+  </footer>
 
   <div id="boot" class="boot" data-state="loading">
     <div class="boot-card">
-      <p class="boot-brand"><span class="vc-cell vc-cell--lilac vc-cell--xl" aria-hidden="true"><span class="vc-icon vc-icon--layout"></span></span>Business Model Canvas Challenger</p>
+      <p class="boot-brand"><span class="vc-icon vc-icon--layout vc-icon--xl" aria-hidden="true"></span>Business Model Canvas Challenger</p>
       <p class="boot-status" role="status"><span class="vc-spinner" aria-hidden="true"></span><span id="boot-status"><span data-boot-lang="en">Starting the Business Model Canvas Challenger…</span><span data-boot-lang="de" lang="de" hidden>Der Business Model Canvas Challenger startet…</span></span></p>
       <p id="boot-detail" class="vc-alert vc-alert--danger boot-detail" hidden></p>
-      <p class="boot-help" data-boot-lang="en">Still on this screen? Browsers don't run this page's program from a file. Open <a href="https://victorpflueger.github.io/BMC-challenger/">victorpflueger.github.io/BMC-challenger</a>, or serve this folder with <code>python -m http.server 8000</code> and open <code>http://localhost:8000</code>.</p>
-      <p class="boot-help" data-boot-lang="de" lang="de" hidden>Hängt es hier? Aus einer Datei führen Browser das Programm dieser Seite nicht aus. Öffnen Sie <a href="https://victorpflueger.github.io/BMC-challenger/">victorpflueger.github.io/BMC-challenger</a>, oder liefern Sie diesen Ordner mit <code>python -m http.server 8000</code> aus und öffnen Sie <code>http://localhost:8000</code>.</p>
-      <noscript><p class="boot-detail">The Business Model Canvas Challenger needs JavaScript. Allow it for this site and reload the page.</p><p class="boot-detail" lang="de">Der Business Model Canvas Challenger braucht JavaScript. Erlauben Sie es für diese Seite und laden Sie sie neu.</p></noscript>
+      <p class="boot-help" data-boot-lang="en">Still on this screen? Browsers don't run this page's program from a file. Open <a href="https://victorpflueger.github.io/BMC-challenger/"><code>victorpflueger.github.io/BMC-challenger</code></a>, or serve this folder with <code>python -m http.server 8000</code> and open <code>http://localhost:8000</code>.</p>
+      <p class="boot-help" data-boot-lang="de" lang="de" hidden>Hängt es hier? Aus einer Datei führen Browser das Programm dieser Seite nicht aus. Öffnen Sie <a href="https://victorpflueger.github.io/BMC-challenger/"><code>victorpflueger.github.io/BMC-challenger</code></a>, oder liefern Sie diesen Ordner mit <code>python -m http.server 8000</code> aus und öffnen Sie <code>http://localhost:8000</code>.</p>
+      <noscript><p class="boot-detail">The Business Model Canvas Challenger needs its scripts to run. Allow them for this site and reload the page.</p><p class="boot-detail" lang="de">Der Business Model Canvas Challenger braucht seine Skripte. Erlauben Sie sie für diese Seite und laden Sie sie neu.</p></noscript>
     </div>
   </div>
 

@@ -13,6 +13,8 @@ import { APP_ROOT } from "./lib/harness.mjs";
 // The language module reads and writes local storage and <html lang>: a stand-in for both.
 const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+// js/lang.js is the one script that keeps the language choice; the page reaches it through window.bmcLang.
+globalThis.bmcLang = { stored: () => globalThis.localStorage.getItem("bmc.lang"), store: (v) => globalThis.localStorage.setItem("bmc.lang", v) };
 globalThis.document = { documentElement: { lang: "", dataset: {} }, querySelectorAll: () => [], title: "" };
 
 const mod = (p) => import(pathToFileURL(path.join(APP_ROOT, p)).href);

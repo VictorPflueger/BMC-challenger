@@ -160,7 +160,7 @@ export function renderCanvas(el, ctx, on = {}) {
  * stay in view.
  */
 export function fitCanvas(el) {
-  const tight = matchMedia("(max-height: 820px) and (min-width: 961px)").matches;
+  const tight = matchMedia("(max-height: 920px) and (min-width: 1000px)").matches;
   for (const area of el.querySelectorAll(".block")) {
     const wide = area.matches('[data-block="costs"], [data-block="revenue"]');
     area.classList.remove("vc-framework__area--compact", "block--brief");
@@ -556,31 +556,37 @@ export function renderPanel(el, ctx, on) {
   el.dataset.step = String(step);
 }
 
-// ---- the bar under the story --------------------------------------------------------------------------
-
-/** The quieter way on beside a bar's action, such as "Try another company" beside the report. */
-export function secondButton(words, on) {
-  return h("button", { type: "button", class: "vc-button vc-button--secondary turn-second", id: "btn-second", on: { click: () => on.bar(words.action) } }, words.label, icon(words.action === "report" ? "download" : "refresh"));
-}
+// ---- the decision bar ---------------------------------------------------------------------------------
 
 /**
- * The bar right under the story: where the person acts, Vici's merlot callout says "Your turn" and holds
- * the one primary action with vc-attention; elsewhere it says when Play moves on and holds Next, named
- * for where it leads. on.bar(action) runs the action.
+ * Fills Vici's decision bar (vc-turn) from a spec: { kind, heading, text, primary: { label, action, id,
+ * attention, quiet, icon }, secondary: { label, action }, ai, busy }. Where the story waits for the person,
+ * heading says "Your turn" and the primary action carries vc-attention; elsewhere the primary action names
+ * the next step and moves on only when pressed. The caller adds Back before the actions and Run it live
+ * after them (js/app.js). on.bar(action) runs an action.
  */
+export function fillTurn(el, spec, on, lang) {
+  const button = (b, cls) => h("button", { type: "button", class: ["vc-button", ...cls], id: b.id, on: { click: () => on.bar(b.action) } }, b.label, b.icon === false ? null : icon(b.icon || (b.action === "report" ? "download" : b.action === "abort" ? "stop" : b.action === "restart" || b.action === "again" ? "refresh" : "chevron-right")));
+  el.replaceChildren(...[
+    h("p", { class: "vc-turn__text" },
+      spec.busy ? h("span", { class: "vc-spinner", "aria-hidden": "true" }) : null,
+      spec.heading ? h("strong", { class: "vc-turn__title" }, spec.heading) : null,
+      h("span", { class: "turn-text", id: "turn-text" }, ...(Array.isArray(spec.text) ? spec.text : [spec.text || ""]))),
+    spec.secondary ? button({ ...spec.secondary, id: "btn-second" }, ["vc-button--secondary", "turn-second"]) : null,
+    spec.ai ? h("span", { class: "vc-tag vc-tag--feature ai-notice turn-ai" }, icon("sparkle"), t("p.ai", null, lang)) : null,
+    spec.primary ? button(spec.primary, ["cta", spec.primary.quiet ? "vc-button--secondary" : "", spec.primary.attention ? "vc-attention" : ""]) : null
+  ].filter(Boolean));
+  el.dataset.kind = spec.kind;
+}
+
+/** The simulation's bar for the step shown, as js/story.js words it. */
 export function renderBar(el, ctx, on) {
   const words = barWords(ctx);
-  const button = h("button", { type: "button", class: ["vc-button", "cta", words.kind === "turn" ? "vc-attention" : ""], id: "btn-cta", on: { click: () => on.bar(words.action) } }, words.label, icon(words.action === "report" ? "download" : "chevron-right"));
-  if (words.kind === "turn") {
-    el.replaceChildren(h("div", { class: "vc-callout turn turn-bar", role: "status" },
-      h("span", { class: "vc-callout__cell", "aria-hidden": "true" }, icon("hand")),
-      h("div", { class: "vc-callout__body" }, h("p", { class: "vc-callout__title" }, words.heading), h("p", { class: "turn-text" }, words.text)),
-      words.secondary ? secondButton(words.secondary, on) : null,
-      button));
-  } else {
-    el.replaceChildren(h("div", { class: "story-foot" },
-      h("p", { class: "foot-note", id: "foot-note" }, words.kind === "end" ? words.text : ""),
-      button));
-  }
-  el.dataset.kind = words.kind;
+  fillTurn(el, {
+    kind: words.kind,
+    heading: words.heading,
+    text: words.text,
+    primary: { label: words.label, action: words.action, id: "btn-cta", attention: words.kind === "turn" },
+    secondary: words.secondary || null
+  }, on, ctx.lang);
 }
